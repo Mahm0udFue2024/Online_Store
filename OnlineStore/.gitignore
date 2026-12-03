@@ -1,0 +1,23 @@
+# Maven build output
+target/
+
+# Local database credentials
+src/main/java/com/onlinestore/util/DatabaseConnection.java
+
+# Environment and secret files
+.env
+.env.*
+*.key
+*.pem
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Local logs
+*.log
