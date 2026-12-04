@@ -9,7 +9,7 @@ import java.util.Arrays;
 public class OrderTest {
 
     // Test 1: Empty Order
-    @Test
+    @Test // BigDecimal calculateTotal()
     void testEmptyOrder() {
 
         Order order = new Order();
@@ -23,7 +23,7 @@ public class OrderTest {
     }
 
     // Test 2: Single Item
-    @Test
+    @Test // BigDecimal calculateTotal()
     void testSingleItem() {
 
         Order order = new Order();
@@ -43,7 +43,7 @@ public class OrderTest {
     }
 
     // Test 3: Multiple Items
-    @Test
+    @Test // BigDecimal calculateTotal()
     void testMultipleItems() {
 
         Order order = new Order();

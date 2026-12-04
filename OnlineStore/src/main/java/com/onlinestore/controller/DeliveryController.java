@@ -3,11 +3,14 @@ package com.onlinestore.controller;
 import com.onlinestore.dao.OrderDAO;
 import com.onlinestore.dao.ShipmentDAO;
 import com.onlinestore.dao.UserDAO;
+
 import com.onlinestore.model.Order;
 import com.onlinestore.model.Shipment;
 import com.onlinestore.model.User;
+
 import com.onlinestore.model.enums.DeliveryStatus;
 import com.onlinestore.model.enums.Role;
+
 import com.onlinestore.util.DatabaseConnection;
 
 import jakarta.servlet.ServletException;
@@ -20,27 +23,33 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * DeliveryController
+ * Delivery dashboard controller.
  *
- * Handles delivery dashboard operations.
+ * Delivery workflow:
  *
- * Responsibilities:
- * 1. Display shipments assigned to the logged-in delivery person.
- * 2. Display shipment statistics.
- * 3. Display shipment details and shipping addresses.
- * 4. Update shipment status with authorization checks.
- * 5. Confirm delivery and record Cash on Delivery payments atomically.
+ * PREPARING -> IN_TRANSIT -> DELIVERED
  *
- * All shipment modifications are performed inside transactions.
+ * When delivery starts:
+ *   Shipment becomes IN_TRANSIT.
+ *   Order becomes SHIPPED.
+ *
+ * When delivery finishes:
+ *   Shipment becomes DELIVERED.
+ *   Order becomes DELIVERED.
+ *   Cash on Delivery payment becomes PAID.
+ *
+ * Related changes are performed in one transaction.
  */
 @WebServlet("/delivery/dashboard")
 public class DeliveryController extends HttpServlet {
@@ -54,16 +63,18 @@ public class DeliveryController extends HttpServlet {
     private static final String DASHBOARD_JSP =
             "/views/delivery/dashboard.jsp";
 
-    /**
-     * Display the delivery dashboard or a selected shipment.
-     */
+    // ==========================================
+    // GET: DELIVERY DASHBOARD
+    // ==========================================
+
     @Override
     protected void doGet(
             HttpServletRequest request,
             HttpServletResponse response
     ) throws ServletException, IOException {
 
-        User deliveryUser = getAuthorizedDeliveryUser(request, response);
+        User deliveryUser =
+                getAuthorizedDeliveryUser(request, response);
 
         if (deliveryUser == null) {
             return;
@@ -73,29 +84,38 @@ public class DeliveryController extends HttpServlet {
 
             int deliveryUserId = deliveryUser.getId();
 
-            // Retrieve only shipments assigned to this delivery person.
             List<Shipment> shipments =
-                    shipmentDAO.findByDeliveryUser(deliveryUserId);
+                    shipmentDAO.findByDeliveryUser(
+                            deliveryUserId
+                    );
 
-            Map<Integer, String> shippingAddresses = new HashMap<>();
+            Map<Integer, String> shippingAddresses =
+                    new HashMap<>();
 
             int inTransitCount = 0;
             int deliveredCount = 0;
 
-            // Prepare dashboard statistics and shipping addresses.
             for (Shipment shipment : shipments) {
 
-                if (shipment.getStatus() == DeliveryStatus.IN_TRANSIT) {
+                if (shipment.getStatus()
+                        == DeliveryStatus.IN_TRANSIT) {
+
                     inTransitCount++;
                 }
 
-                if (shipment.getStatus() == DeliveryStatus.DELIVERED) {
+                if (shipment.getStatus()
+                        == DeliveryStatus.DELIVERED) {
+
                     deliveredCount++;
                 }
 
-                Order order = orderDAO.findById(shipment.getOrderId());
+                Order order =
+                        orderDAO.findById(
+                                shipment.getOrderId()
+                        );
 
                 if (order != null) {
+
                     shippingAddresses.put(
                             shipment.getOrderId(),
                             order.getShippingAddress()
@@ -103,29 +123,39 @@ public class DeliveryController extends HttpServlet {
                 }
             }
 
-            request.setAttribute("shipments", shipments);
+            request.setAttribute(
+                    "shipments",
+                    shipments
+            );
 
             request.setAttribute(
                     "totalAssignedShipments",
                     shipments.size()
             );
 
-            request.setAttribute("inTransitCount", inTransitCount);
+            request.setAttribute(
+                    "inTransitCount",
+                    inTransitCount
+            );
 
-            request.setAttribute("deliveredCount", deliveredCount);
+            request.setAttribute(
+                    "deliveredCount",
+                    deliveredCount
+            );
 
             request.setAttribute(
                     "shippingAddresses",
                     shippingAddresses
             );
 
-            // Display details of one selected shipment.
-            String action = request.getParameter("action");
+            String action =
+                    request.getParameter("action");
 
             if ("view".equals(action)) {
 
-                Integer shipmentId =
-                        parsePositiveId(request.getParameter("shipmentId"));
+                Integer shipmentId = parsePositiveId(
+                        request.getParameter("shipmentId")
+                );
 
                 if (shipmentId == null) {
 
@@ -141,12 +171,10 @@ public class DeliveryController extends HttpServlet {
                 Shipment selectedShipment =
                         shipmentDAO.findById(shipmentId);
 
-                // Prevent access to another delivery person's shipment.
                 if (selectedShipment == null
                         || selectedShipment.getDeliveryUserId() == null
-                        || !selectedShipment.getDeliveryUserId().equals(
-                                deliveryUserId
-                        )) {
+                        || !selectedShipment.getDeliveryUserId()
+                                .equals(deliveryUserId)) {
 
                     redirectWithError(
                             request,
@@ -170,8 +198,9 @@ public class DeliveryController extends HttpServlet {
                 );
             }
 
-            request.getRequestDispatcher(DASHBOARD_JSP)
-                    .forward(request, response);
+            request.getRequestDispatcher(
+                    DASHBOARD_JSP
+            ).forward(request, response);
 
         } catch (SQLException e) {
 
@@ -184,22 +213,25 @@ public class DeliveryController extends HttpServlet {
         }
     }
 
-    /**
-     * Process shipment status updates.
-     */
+    // ==========================================
+    // POST: UPDATE DELIVERY STATUS
+    // ==========================================
+
     @Override
     protected void doPost(
             HttpServletRequest request,
             HttpServletResponse response
     ) throws ServletException, IOException {
 
-        User deliveryUser = getAuthorizedDeliveryUser(request, response);
+        User deliveryUser =
+                getAuthorizedDeliveryUser(request, response);
 
         if (deliveryUser == null) {
             return;
         }
 
-        String action = request.getParameter("action");
+        String action =
+                request.getParameter("action");
 
         if (!"updateStatus".equals(action)) {
 
@@ -212,8 +244,9 @@ public class DeliveryController extends HttpServlet {
             return;
         }
 
-        Integer shipmentId =
-                parsePositiveId(request.getParameter("shipmentId"));
+        Integer shipmentId = parsePositiveId(
+                request.getParameter("shipmentId")
+        );
 
         if (shipmentId == null) {
 
@@ -234,7 +267,8 @@ public class DeliveryController extends HttpServlet {
                     request.getParameter("status")
             );
 
-        } catch (IllegalArgumentException | NullPointerException e) {
+        } catch (IllegalArgumentException
+                 | NullPointerException e) {
 
             redirectWithError(
                     request,
@@ -245,7 +279,6 @@ public class DeliveryController extends HttpServlet {
             return;
         }
 
-        // The dashboard supports starting delivery and confirming delivery.
         if (requestedStatus != DeliveryStatus.IN_TRANSIT
                 && requestedStatus != DeliveryStatus.DELIVERED) {
 
@@ -290,34 +323,31 @@ public class DeliveryController extends HttpServlet {
 
         } catch (SQLException e) {
 
-            log("Failed to update shipment " + shipmentId, e);
+            log(
+                    "Failed to update shipment " + shipmentId,
+                    e
+            );
 
             redirectWithError(
                     request,
                     response,
-                    "Unable to update shipment. Check its current status."
+                    "Unable to update shipment. "
+                    + "Check its current status."
             );
         }
     }
 
-    /**
-     * Update shipment, order, and payment information atomically.
-     *
-     * Rules:
-     * - Only the assigned delivery person may update the shipment.
-     * - PREPARING can become IN_TRANSIT.
-     * - IN_TRANSIT can become DELIVERED.
-     * - The related order must already be SHIPPED.
-     * - CARD payments must already be PAID.
-     * - CASH_ON_DELIVERY payments are recorded as PAID on delivery.
-     * - Completed deliveries cannot be modified again.
-     */
+    // ==========================================
+    // DELIVERY TRANSACTION
+    // ==========================================
+
     private boolean updateShipmentTransaction(
             int shipmentId,
             int deliveryUserId,
             DeliveryStatus requestedStatus
     ) throws SQLException {
 
+        // Lock the shipment, order, and payment.
         String selectSql = """
                 SELECT
                     s.id,
@@ -335,6 +365,7 @@ public class DeliveryController extends HttpServlet {
                 FOR UPDATE
                 """;
 
+        // Start shipment delivery.
         String startTransitSql = """
                 UPDATE shipments
                 SET status = 'IN_TRANSIT',
@@ -347,6 +378,15 @@ public class DeliveryController extends HttpServlet {
                   AND status = 'PREPARING'
                 """;
 
+        // NEW: Update order status when delivery starts.
+        String shipOrderSql = """
+                UPDATE orders
+                SET status = 'SHIPPED'
+                WHERE id = ?
+                  AND status = ?
+                """;
+
+        // Mark shipment as delivered.
         String deliverShipmentSql = """
                 UPDATE shipments
                 SET status = 'DELIVERED'
@@ -355,6 +395,7 @@ public class DeliveryController extends HttpServlet {
                   AND status = 'IN_TRANSIT'
                 """;
 
+        // Mark order as delivered.
         String deliverOrderSql = """
                 UPDATE orders
                 SET status = 'DELIVERED'
@@ -362,6 +403,7 @@ public class DeliveryController extends HttpServlet {
                   AND status = 'SHIPPED'
                 """;
 
+        // Record Cash on Delivery payment.
         String payCashOnDeliverySql = """
                 UPDATE payments
                 SET status = 'PAID',
@@ -375,7 +417,8 @@ public class DeliveryController extends HttpServlet {
                   AND status = 'PENDING'
                 """;
 
-        try (Connection conn = DatabaseConnection.getConnection()) {
+        try (Connection conn =
+                     DatabaseConnection.getConnection()) {
 
             conn.setAutoCommit(false);
 
@@ -389,7 +432,10 @@ public class DeliveryController extends HttpServlet {
                 String paymentMethod;
                 String paymentStatus;
 
-                // Lock and read the shipment, order, and payment.
+                // ==========================================
+                // STEP 1: READ AND LOCK RECORDS
+                // ==========================================
+
                 try (PreparedStatement stmt =
                              conn.prepareStatement(selectSql)) {
 
@@ -421,15 +467,10 @@ public class DeliveryController extends HttpServlet {
                     }
                 }
 
-                // Delivery operations require a shipped order.
-                if (!"SHIPPED".equals(orderStatus)) {
+                // ==========================================
+                // STEP 2: VALIDATE PAYMENT METHOD
+                // ==========================================
 
-                    throw new SQLException(
-                            "The order is not ready for delivery."
-                    );
-                }
-
-                // Validate the payment method and payment state.
                 if ("CARD".equals(paymentMethod)) {
 
                     if (!"PAID".equals(paymentStatus)) {
@@ -439,7 +480,9 @@ public class DeliveryController extends HttpServlet {
                         );
                     }
 
-                } else if ("CASH_ON_DELIVERY".equals(paymentMethod)) {
+                } else if (
+                        "CASH_ON_DELIVERY".equals(paymentMethod)
+                ) {
 
                     if (!"PENDING".equals(paymentStatus)) {
 
@@ -455,9 +498,14 @@ public class DeliveryController extends HttpServlet {
                     );
                 }
 
-                if (requestedStatus == DeliveryStatus.IN_TRANSIT) {
+                // ==========================================
+                // STEP 3: START DELIVERY
+                // ==========================================
 
-                    // Only PREPARING shipments may start delivery.
+                if (requestedStatus
+                        == DeliveryStatus.IN_TRANSIT) {
+
+                    // Shipment must still be preparing.
                     if (!"PREPARING".equals(shipmentStatus)) {
 
                         throw new SQLException(
@@ -465,8 +513,37 @@ public class DeliveryController extends HttpServlet {
                         );
                     }
 
+                    // Determine the expected order status.
+                    String expectedOrderStatus;
+
+                    if ("CARD".equals(paymentMethod)) {
+
+                        if (!"PAID".equals(orderStatus)) {
+
+                            throw new SQLException(
+                                    "Paid card order is not ready for shipping."
+                            );
+                        }
+
+                        expectedOrderStatus = "PAID";
+
+                    } else {
+
+                        if (!"PENDING".equals(orderStatus)) {
+
+                            throw new SQLException(
+                                    "Cash on Delivery order is not ready for shipping."
+                            );
+                        }
+
+                        expectedOrderStatus = "PENDING";
+                    }
+
+                    // Update shipment.
                     try (PreparedStatement stmt =
-                                 conn.prepareStatement(startTransitSql)) {
+                                 conn.prepareStatement(
+                                         startTransitSql
+                                 )) {
 
                         stmt.setInt(1, shipmentId);
                         stmt.setInt(2, deliveryUserId);
@@ -479,13 +556,40 @@ public class DeliveryController extends HttpServlet {
                         }
                     }
 
+                    // NEW: Update order in the same transaction.
+                    try (PreparedStatement stmt =
+                                 conn.prepareStatement(
+                                         shipOrderSql
+                                 )) {
+
+                        stmt.setInt(1, orderId);
+
+                        stmt.setString(
+                                2,
+                                expectedOrderStatus
+                        );
+
+                        if (stmt.executeUpdate() != 1) {
+
+                            throw new SQLException(
+                                    "Failed to mark order as shipped."
+                            );
+                        }
+                    }
+
+                    // Both updates succeed together.
                     conn.commit();
+
                     return true;
                 }
 
-                if (requestedStatus == DeliveryStatus.DELIVERED) {
+                // ==========================================
+                // STEP 4: CONFIRM DELIVERY
+                // ==========================================
 
-                    // Delivery must already be in progress.
+                if (requestedStatus
+                        == DeliveryStatus.DELIVERED) {
+
                     if (!"IN_TRANSIT".equals(shipmentStatus)) {
 
                         throw new SQLException(
@@ -493,7 +597,14 @@ public class DeliveryController extends HttpServlet {
                         );
                     }
 
-                    // Record collection of Cash on Delivery payments.
+                    if (!"SHIPPED".equals(orderStatus)) {
+
+                        throw new SQLException(
+                                "Order must be shipped before delivery."
+                        );
+                    }
+
+                    // Record Cash on Delivery payment.
                     if ("CASH_ON_DELIVERY".equals(paymentMethod)) {
 
                         try (PreparedStatement stmt =
@@ -512,7 +623,7 @@ public class DeliveryController extends HttpServlet {
                         }
                     }
 
-                    // Mark the shipment as delivered.
+                    // Update shipment status.
                     try (PreparedStatement stmt =
                                  conn.prepareStatement(
                                          deliverShipmentSql
@@ -529,7 +640,7 @@ public class DeliveryController extends HttpServlet {
                         }
                     }
 
-                    // Mark the related order as delivered.
+                    // Update order status.
                     try (PreparedStatement stmt =
                                  conn.prepareStatement(
                                          deliverOrderSql
@@ -545,18 +656,24 @@ public class DeliveryController extends HttpServlet {
                         }
                     }
 
+                    // Payment, shipment, and order succeed together.
                     conn.commit();
+
                     return true;
                 }
 
                 conn.rollback();
+
                 return false;
 
             } catch (SQLException | RuntimeException e) {
 
                 try {
+
                     conn.rollback();
+
                 } catch (SQLException rollbackError) {
+
                     e.addSuppressed(rollbackError);
                 }
 
@@ -565,15 +682,17 @@ public class DeliveryController extends HttpServlet {
         }
     }
 
-    /**
-     * Validate the session and the current account permissions.
-     */
+    // ==========================================
+    // DELIVERY USER AUTHORIZATION
+    // ==========================================
+
     private User getAuthorizedDeliveryUser(
             HttpServletRequest request,
             HttpServletResponse response
     ) throws IOException {
 
-        HttpSession session = request.getSession(false);
+        HttpSession session =
+                request.getSession(false);
 
         if (session == null) {
 
@@ -584,7 +703,8 @@ public class DeliveryController extends HttpServlet {
             return null;
         }
 
-        Object sessionUser = session.getAttribute("loggedInUser");
+        Object sessionUser =
+                session.getAttribute("loggedInUser");
 
         if (!(sessionUser instanceof User user)) {
 
@@ -597,8 +717,8 @@ public class DeliveryController extends HttpServlet {
 
         try {
 
-            // Reload the user to prevent access after deactivation.
-            User currentUser = userDAO.findById(user.getId());
+            User currentUser =
+                    userDAO.findById(user.getId());
 
             if (currentUser == null
                     || !currentUser.isActive()
@@ -627,9 +747,10 @@ public class DeliveryController extends HttpServlet {
         }
     }
 
-    /**
-     * Parse a positive integer ID safely.
-     */
+    // ==========================================
+    // PARSE POSITIVE ID
+    // ==========================================
+
     private Integer parsePositiveId(String value) {
 
         if (value == null || value.isBlank()) {
@@ -648,9 +769,10 @@ public class DeliveryController extends HttpServlet {
         }
     }
 
-    /**
-     * Redirect with a success message.
-     */
+    // ==========================================
+    // SUCCESS REDIRECT
+    // ==========================================
+
     private void redirectWithMessage(
             HttpServletRequest request,
             HttpServletResponse response,
@@ -664,14 +786,15 @@ public class DeliveryController extends HttpServlet {
 
         response.sendRedirect(
                 request.getContextPath()
-                        + "/delivery/dashboard?message="
-                        + encodedMessage
+                + "/delivery/dashboard?message="
+                + encodedMessage
         );
     }
 
-    /**
-     * Redirect with an error message.
-     */
+    // ==========================================
+    // ERROR REDIRECT
+    // ==========================================
+
     private void redirectWithError(
             HttpServletRequest request,
             HttpServletResponse response,
@@ -685,8 +808,8 @@ public class DeliveryController extends HttpServlet {
 
         response.sendRedirect(
                 request.getContextPath()
-                        + "/delivery/dashboard?error="
-                        + encodedError
+                + "/delivery/dashboard?error="
+                + encodedError
         );
     }
 }

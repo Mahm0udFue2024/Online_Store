@@ -8,7 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class CartItemTest {
 
     // Test 1: Calculate subtotal with normal price and quantity
-    @Test
+    
+    @Test //  BigDecimal calculateSubtotal()
     void testNormalSubtotal() {
 
         CartItem item = new CartItem();
@@ -23,7 +24,7 @@ public class CartItemTest {
     }
 
     // Test 2: Calculate subtotal when quantity is one
-    @Test
+    @Test //  BigDecimal calculateSubtotal()
     void testSingleQuantity() {
 
         CartItem item = new CartItem();
@@ -38,7 +39,7 @@ public class CartItemTest {
     }
 
     // Test 3: Calculate subtotal when quantity is zero
-    @Test
+    @Test // BigDecimal calculateSubtotal()
     void testZeroQuantity() {
 
         CartItem item = new CartItem();
@@ -53,7 +54,7 @@ public class CartItemTest {
     }
 
     // Test 4: Calculate subtotal with a decimal price
-    @Test
+    @Test // BigDecimal calculateSubtotal()
     void testDecimalPrice() {
 
         CartItem item = new CartItem();
