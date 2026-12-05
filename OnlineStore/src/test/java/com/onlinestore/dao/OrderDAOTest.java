@@ -294,7 +294,7 @@ public class OrderDAOTest {
         when(itemRows.getBigDecimal("price"))
                 .thenReturn(new BigDecimal("100.00"));
 
-        prepareQuery("SELECT *\n", orderRows);
+       prepareQuery("FROM orders", orderRows);
         prepareQuery("FROM order_items", itemRows);
 
         try (MockedStatic<DatabaseConnection> database =

@@ -1,0 +1,3 @@
+sudo -n service mysql start
+sudo -n runuser -u tomcat -- env CATALINA_HOME=/usr/share/tomcat10 CATALINA_BASE=/var/lib/tomcat10 /usr/share/tomcat10/bin/startup.sh
+cd /workspaces/codespaces-blank/OnlineStore && mvn package -DskipTests && sudo cp target/OnlineStore.war /var/lib/tomcat10/webapps/OnlineStore.war
