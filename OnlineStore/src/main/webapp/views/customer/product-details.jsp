@@ -14,13 +14,14 @@
 
     <title>Product Details | OnlineStore</title>
 
-    <%-- Bootswatch Lux --%>
+    <%-- <%-- Bootswatch Lux --%>
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/lux/bootstrap.min.css">
 
     <%-- Shared CSS --%>
     <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/css/style.css">
+          href="${pageContext.request.contextPath}/css/style.css"> --%>
+          <link rel="stylesheet" href="${pageContext.request.contextPath}/css/OnlineStore_OpenDesign_style.css">
 </head>
 
 <body>

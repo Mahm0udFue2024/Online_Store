@@ -9,11 +9,9 @@
 <head>
 
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Secure Demo Payment | OnlineStore</title>
+    <title>Payment | OnlineStore</title>
 
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/lux/bootstrap.min.css">
@@ -23,111 +21,523 @@
 
     <style>
 
-        .os-payment-card {
-            background: #ffffff;
-            border: 1px solid #e5e7eb;
-            border-radius: 16px;
-            padding: 30px;
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+        /* PAYMENT PAGE */
+
+        .payment-page {
+            max-width: 1200px;
+            min-height: 65vh;
+            margin: 0 auto;
+            padding: 48px 40px;
         }
 
-        .os-card-preview {
-            background: linear-gradient(135deg, #202734, #374151);
-            border-radius: 18px;
-            padding: 28px;
-            color: #ffffff;
-            min-height: 195px;
+        .payment-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: #222222;
+            font-size: 14px;
+            font-weight: 500;
             margin-bottom: 28px;
-            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12);
+            text-decoration: none;
         }
 
-        .os-card-preview-title {
-            font-size: 13px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            opacity: 0.8;
+        .payment-back:hover {
+            color: #222222;
+            text-decoration: underline;
         }
 
-        .os-card-preview-number {
-            font-size: 22px;
-            letter-spacing: 3px;
-            margin-top: 35px;
-            margin-bottom: 25px;
-            font-family: monospace;
+        .payment-heading {
+            margin-bottom: 40px;
         }
 
-        .os-card-preview-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: end;
-            gap: 15px;
-        }
-
-        .os-card-preview-label {
-            display: block;
-            font-size: 10px;
-            opacity: 0.65;
-            text-transform: uppercase;
-            margin-bottom: 5px;
-        }
-
-        .os-card-preview-value {
-            font-size: 13px;
+        .payment-heading h1 {
+            color: #222222;
+            font-size: 32px;
             font-weight: 600;
-            letter-spacing: 1px;
-            word-break: break-word;
+            letter-spacing: -1px;
+            margin-bottom: 12px;
         }
 
-        .os-payment-form .form-label {
+        .payment-heading p {
+            color: #6a6a6a;
+            font-size: 15px;
+        }
+
+        /* MAIN LAYOUT */
+
+        .payment-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr)
+                                   minmax(0, 1fr);
+            gap: 64px;
+            align-items: start;
+        }
+
+        .payment-panel {
+            min-width: 0;
+        }
+
+        .payment-panel h2 {
+            font-size: 24px;
             font-weight: 600;
-            font-size: 13px;
-        }
-
-        .os-payment-form .form-control,
-        .os-payment-form .form-select {
-            min-height: 48px;
-            border-radius: 8px;
-        }
-
-        .os-payment-form .form-control:focus,
-        .os-payment-form .form-select:focus {
-            border-color: #374151;
-            box-shadow: 0 0 0 0.15rem rgba(55, 65, 81, 0.12);
-        }
-
-        .os-demo-note {
-            background: #f3f4f6;
-            border: 1px solid #e5e7eb;
-            border-radius: 10px;
-            padding: 16px;
-            font-size: 13px;
             margin-bottom: 24px;
         }
 
-        .os-demo-note code {
-            font-size: 12px;
-            word-break: break-all;
+        /* CARD PREVIEW */
+
+        .payment-card-preview {
+            position: relative;
+            overflow: hidden;
+            max-width: 440px;
+            min-height: 235px;
+            padding: 30px;
+            margin-bottom: 32px;
+            border-radius: 18px;
+            background: #222222;
+            color: #ffffff;
         }
 
-        .os-payment-submit {
-            min-height: 52px;
+        .payment-card-preview::before {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            border: 45px solid rgba(255,255,255,.06);
+            border-radius: 50%;
+            right: -90px;
+            top: -70px;
+            pointer-events: none;
+        }
+
+        .payment-card-top {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .payment-card-brand {
+            font-size: 19px;
             font-weight: 600;
+            letter-spacing: -.5px;
+        }
+
+        .payment-card-demo {
+            font-size: 11px;
+            border: 1px solid rgba(255,255,255,.4);
+            border-radius: 999px;
+            padding: 6px 12px;
+        }
+
+        .payment-card-chip {
+            width: 42px;
+            height: 32px;
+            background: #d6c6a1;
+            border-radius: 6px;
+            margin-top: 26px;
+            border: 1px solid #b8a88a;
+        }
+
+        .payment-card-number {
+            position: relative;
+            font-family: monospace;
+            font-size: clamp(17px, 2.3vw, 24px);
+            letter-spacing: 2px;
+            margin: 24px 0;
+        }
+
+        .payment-card-footer {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+        }
+
+        .payment-card-label {
+            display: block;
+            font-size: 10px;
+            color: rgba(255,255,255,.65);
+            margin-bottom: 6px;
+        }
+
+        .payment-card-value {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        /* DEMO NOTICE */
+
+        .payment-demo-note {
+            background: #fff0f3;
+            border: 1px solid #ffd1da;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 28px;
+        }
+
+        .payment-demo-note strong {
+            display: block;
+            color: #c9143b;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .payment-demo-note p {
+            color: #6a6a6a;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .payment-test-number {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 10px 0;
+            border-top: 1px solid #ffd1da;
+            font-size: 13px;
+        }
+
+        .payment-test-number code {
+            color: #222222;
+            font-weight: 600;
+        }
+
+        /* PAYMENT FORM */
+
+        .payment-field {
+            margin-bottom: 20px;
+        }
+
+        .payment-field label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #222222;
+            margin-bottom: 8px;
+        }
+
+        .payment-field input,
+        .payment-field select {
+            width: 100%;
+            min-height: 54px;
+            padding: 14px 16px;
+            border: 1px solid #dddddd;
             border-radius: 8px;
+            background: #ffffff;
+            color: #222222;
+            font-size: 14px;
+        }
+
+        .payment-field input:focus,
+        .payment-field select:focus {
+            outline: 1px solid #222222;
+            border-color: #222222;
+        }
+
+        .payment-field input::placeholder {
+            color: #929292;
+        }
+
+        .payment-field-hint {
+            color: #6a6a6a;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 8px;
+        }
+
+        .payment-fields-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        /* PRIMARY BUTTON */
+
+        .payment-submit {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            min-height: 56px;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 8px;
+            background: #e00b41;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .payment-submit:hover {
+            background: #c9143b;
+        }
+
+        .payment-submit:disabled {
+            background: #ffd1da;
+            color: #6a6a6a;
+            cursor: not-allowed;
+        }
+
+        .payment-security-note {
+            text-align: center;
+            color: #6a6a6a;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 16px;
+        }
+
+        /* ORDER SUMMARY */
+
+        .payment-summary {
+            position: sticky;
+            top: 108px;
+            background: #ffffff;
+            border: 1px solid #dddddd;
+            border-radius: 14px;
+            padding: 28px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.04),
+                        0 4px 8px rgba(0,0,0,.10);
+        }
+
+        .payment-summary h2 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        .payment-order-heading {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid #dddddd;
+            padding-bottom: 24px;
+            margin-bottom: 24px;
+        }
+
+        .payment-order-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            background: #f7f7f7;
+            color: #222222;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .payment-order-icon svg {
+            width: 30px;
+            height: 30px;
+        }
+
+        .payment-order-number {
+            color: #222222;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .payment-order-caption {
+            color: #6a6a6a;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .payment-summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            color: #6a6a6a;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .payment-summary-row strong {
+            color: #222222;
+            font-weight: 600;
+        }
+
+        /* STATUS BADGES */
+
+        .payment-status {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .payment-status.neutral {
+            background: #f2f2f2;
+            color: #222222;
+        }
+
+        .payment-status.paid {
+            background: #e8f5ee;
+            color: #146c43;
+        }
+
+        .payment-status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .payment-status.failed {
+            background: #fff0f3;
+            color: #c13515;
+        }
+
+        /* TOTAL AMOUNT */
+
+        .payment-total {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding-top: 24px;
+            margin-top: 24px;
+            border-top: 1px solid #dddddd;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .payment-total-value {
+            color: #222222;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -.5px;
+        }
+
+        .payment-summary-note {
+            background: #f7f7f7;
+            color: #6a6a6a;
+            font-size: 13px;
+            line-height: 1.6;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 24px;
+        }
+
+        /* PAYMENT RESULT STATES */
+
+        .payment-result {
+            padding: 48px 24px;
+            border: 1px solid #dddddd;
+            border-radius: 14px;
+            text-align: center;
+        }
+
+        .payment-result-icon {
+            display: grid;
+            place-items: center;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 24px;
+            background: #f7f7f7;
+            color: #222222;
+            font-size: 32px;
+        }
+
+        .payment-result-icon.success {
+            background: #e8f5ee;
+            color: #198754;
+        }
+
+        .payment-result-icon.error {
+            background: #fff0f3;
+            color: #c13515;
+        }
+
+        .payment-result h2 {
+            font-size: 25px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .payment-result p {
+            color: #6a6a6a;
+            font-size: 15px;
+            line-height: 1.7;
+            margin-bottom: 24px;
+        }
+
+        .payment-result-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 48px;
+            padding: 14px 24px;
+            border-radius: 8px;
+            background: #e00b41;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .payment-result-link:hover {
+            color: #ffffff;
+            background: #c9143b;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 991px) {
+
+            .payment-page {
+                padding: 32px 24px;
+            }
+
+            .payment-layout {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+
+            .payment-summary {
+                position: static;
+            }
+
+            .payment-card-preview {
+                margin-inline: auto;
+            }
         }
 
         @media (max-width: 576px) {
 
-            .os-payment-card {
+            .payment-page {
+                padding: 24px 16px;
+            }
+
+            .payment-heading h1 {
+                font-size: 28px;
+            }
+
+            .payment-card-preview {
+                padding: 24px;
+                min-height: 210px;
+            }
+
+            .payment-card-number {
+                font-size: 18px;
+                letter-spacing: 1px;
+            }
+
+            .payment-summary {
                 padding: 20px;
             }
 
-            .os-card-preview {
-                padding: 22px;
-            }
-
-            .os-card-preview-number {
-                font-size: 17px;
-                letter-spacing: 2px;
+            .payment-fields-row {
+                grid-template-columns: 1fr;
+                gap: 0;
             }
         }
 
@@ -139,619 +549,736 @@
 
 <jsp:include page="/views/common/header.jsp" />
 
-<main class="os-dashboard">
+<main class="payment-page">
 
-    <div class="container">
+    <%-- BACK LINK --%>
 
-        <%-- PAGE HEADER --%>
+    <a href="${pageContext.request.contextPath}/orders"
+       class="payment-back">
 
-        <div class="os-dashboard-header">
+        <svg width="18"
+             height="18"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
 
-            <div>
+            <path d="m15 18-6-6 6-6"/>
+            <path d="M9 12h12"/>
 
-                <h1 class="os-dashboard-title">
-                    Payment
-                </h1>
+        </svg>
 
-                <p class="os-dashboard-subtitle">
-                    Review your order and complete the demo payment.
-                </p>
+        Back to My Orders
 
-            </div>
+    </a>
 
-            <a href="${pageContext.request.contextPath}/orders"
-               class="btn btn-outline-dark">
-                My Orders
-            </a>
+
+    <%-- PAGE HEADING --%>
+
+    <section class="payment-heading">
+
+        <h1>Complete your payment</h1>
+
+        <p>
+            Review your order and complete the demo payment.
+        </p>
+
+    </section>
+
+
+    <%-- FEEDBACK MESSAGES --%>
+
+    <c:if test="${not empty param.message}">
+
+        <div class="alert alert-success" role="alert">
+
+            <c:out value="${param.message}" />
 
         </div>
 
+    </c:if>
 
-        <%-- SUCCESS MESSAGE --%>
+    <c:if test="${not empty param.error}">
 
-        <c:if test="${not empty param.message}">
+        <div class="alert alert-danger" role="alert">
 
-            <div class="alert alert-success" role="alert">
+            <c:out value="${param.error}" />
 
-                <c:out value="${param.message}" />
+        </div>
 
-            </div>
-
-        </c:if>
-
-
-        <%-- ERROR MESSAGE --%>
-
-        <c:if test="${not empty param.error}">
-
-            <div class="alert alert-danger" role="alert">
-
-                <c:out value="${param.error}" />
-
-            </div>
-
-        </c:if>
+    </c:if>
 
 
-        <c:choose>
+    <c:choose>
 
-            <%-- ORDER NOT FOUND --%>
+        <%-- ORDER NOT FOUND --%>
 
-            <c:when test="${empty order}">
+        <c:when test="${empty order}">
 
-                <section class="os-section">
+            <section class="payment-result">
 
-                    <div class="os-form-card text-center">
+                <div class="payment-result-icon error">
+                    !
+                </div>
 
-                        <h3 class="mb-3">
-                            Order Not Found
-                        </h3>
+                <h2>Order not found</h2>
 
-                        <p class="text-muted mb-4">
-                            The requested order is unavailable
-                            or does not belong to your account.
-                        </p>
+                <p>
+                    The requested order is unavailable
+                    or does not belong to your account.
+                </p>
 
-                        <a href="${pageContext.request.contextPath}/orders"
-                           class="btn btn-dark">
+                <a href="${pageContext.request.contextPath}/orders"
+                   class="payment-result-link">
 
-                            View My Orders
+                    View My Orders
 
-                        </a>
+                </a>
 
-                    </div>
+            </section>
 
-                </section>
-
-            </c:when>
+        </c:when>
 
 
-            <%-- PAYMENT CONTENT --%>
+        <c:otherwise>
 
-            <c:otherwise>
+            <div class="payment-layout">
 
-                <div class="row g-4">
 
-                    <%-- ORDER SUMMARY --%>
+                <%-- LEFT SIDE - PAYMENT FORM --%>
 
-                    <div class="col-12 col-lg-5">
+                <section class="payment-panel">
 
-                        <section class="os-section">
+                    <c:choose>
 
-                            <h2 class="os-section-title">
-                                Order Summary
-                            </h2>
 
-                            <div class="os-form-card">
+                        <%-- ALREADY PAID --%>
 
-                                <div class="d-flex justify-content-between mb-3">
+                        <c:when test="${payment.status eq 'PAID'}">
 
-                                    <span>Order Number</span>
+                            <div class="payment-result">
 
-                                    <strong>
-                                        #<c:out value="${order.id}" />
-                                    </strong>
+                                <div class="payment-result-icon success">
+
+                                    &#10003;
 
                                 </div>
 
-                                <hr>
+                                <h2>Payment completed</h2>
 
-                                <div class="d-flex justify-content-between mb-3">
+                                <p>
+                                    This order has already been paid.
+                                    No further payment is required.
+                                </p>
 
-                                    <span>Order Status</span>
+                                <a href="${pageContext.request.contextPath}/orders"
+                                   class="payment-result-link">
 
-                                    <span class="badge bg-secondary">
+                                    View My Orders
 
-                                        <c:out value="${order.status}" />
+                                </a>
+
+                            </div>
+
+                        </c:when>
+
+
+                        <%-- CANCELLED ORDER --%>
+
+                        <c:when test="${order.status eq 'CANCELLED'}">
+
+                            <div class="payment-result">
+
+                                <div class="payment-result-icon error">
+
+                                    &times;
+
+                                </div>
+
+                                <h2>Order cancelled</h2>
+
+                                <p>
+                                    Payment is unavailable because
+                                    this order has been cancelled.
+                                </p>
+
+                                <a href="${pageContext.request.contextPath}/orders"
+                                   class="payment-result-link">
+
+                                    Back to My Orders
+
+                                </a>
+
+                            </div>
+
+                        </c:when>
+
+
+                        <%-- CASH ON DELIVERY --%>
+
+                        <c:when test="${payment.method eq 'CASH_ON_DELIVERY'}">
+
+                            <div class="payment-result">
+
+                                <div class="payment-result-icon">
+
+                                    <svg width="36"
+                                         height="36"
+                                         viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="1.6"
+                                         aria-hidden="true">
+
+                                        <rect x="2" y="5"
+                                              width="20"
+                                              height="14"
+                                              rx="2"/>
+
+                                        <circle cx="12"
+                                                cy="12"
+                                                r="3"/>
+
+                                    </svg>
+
+                                </div>
+
+                                <h2>Cash on delivery</h2>
+
+                                <p>
+                                    Your order has been placed.
+                                    Please prepare the payment amount
+                                    when your order is delivered.
+                                </p>
+
+                                <a href="${pageContext.request.contextPath}/orders"
+                                   class="payment-result-link">
+
+                                    Track My Order
+
+                                </a>
+
+                            </div>
+
+                        </c:when>
+
+
+                        <%-- CARD PAYMENT --%>
+
+                        <c:when test="${payment.method eq 'CARD'
+                            and order.status eq 'PENDING'
+                            and payment.status eq 'PENDING'}">
+
+                            <h2>Payment details</h2>
+
+
+                            <%-- LIVE CARD PREVIEW --%>
+
+                            <div class="payment-card-preview">
+
+                                <div class="payment-card-top">
+
+                                    <span class="payment-card-brand">
+
+                                        onlinestore
+
+                                    </span>
+
+                                    <span class="payment-card-demo">
+
+                                        DEMO CARD
 
                                     </span>
 
                                 </div>
 
-                                <hr>
 
-                                <div class="d-flex justify-content-between mb-3">
+                                <div class="payment-card-chip"></div>
 
-                                    <span>Payment Method</span>
 
-                                    <strong>
+                                <div class="payment-card-number"
+                                     id="previewNumber">
 
-                                        <c:out value="${payment.method}"
-                                               default="Not Selected" />
-
-                                    </strong>
+                                    **** **** **** ****
 
                                 </div>
 
-                                <hr>
 
-                                <div class="d-flex justify-content-between mb-3">
+                                <div class="payment-card-footer">
 
-                                    <span>Payment Status</span>
+                                    <div>
 
-                                    <c:choose>
+                                        <span class="payment-card-label">
 
-                                        <c:when test="${payment.status eq 'PAID'}">
+                                            CARDHOLDER
 
-                                            <span class="badge bg-success">
-                                                Paid
-                                            </span>
+                                        </span>
 
-                                        </c:when>
+                                        <span class="payment-card-value"
+                                              id="previewName">
 
-                                        <c:when test="${payment.status eq 'FAILED'}">
+                                            YOUR NAME
 
-                                            <span class="badge bg-danger">
-                                                Failed
-                                            </span>
+                                        </span>
 
-                                        </c:when>
+                                    </div>
 
-                                        <c:otherwise>
+                                    <div>
 
-                                            <span class="badge bg-warning text-dark">
-                                                Pending
-                                            </span>
+                                        <span class="payment-card-label">
 
-                                        </c:otherwise>
+                                            EXPIRES
 
-                                    </c:choose>
+                                        </span>
 
-                                </div>
+                                        <span class="payment-card-value"
+                                              id="previewExpiry">
 
-                                <hr>
+                                            MM/YY
 
-                                <div class="d-flex justify-content-between">
+                                        </span>
 
-                                    <strong>
-                                        Total Amount
-                                    </strong>
-
-                                    <h4 class="mb-0">
-
-                                        <fmt:formatNumber
-                                            value="${order.totalAmount}"
-                                            minFractionDigits="2"
-                                            maxFractionDigits="2" />
-
-                                    </h4>
+                                    </div>
 
                                 </div>
 
                             </div>
 
-                        </section>
 
-                    </div>
+                            <%-- DEMO INFORMATION --%>
 
+                            <div class="payment-demo-note">
 
-                    <%-- PAYMENT FORM --%>
+                                <strong>
+                                    Educational payment simulation
+                                </strong>
 
-                    <div class="col-12 col-lg-7">
+                                <p>
+                                    No real money will be charged.
+                                    Use only the supported test cards.
+                                    Never enter real payment card details.
+                                </p>
 
-                        <section class="os-section">
+                                <div class="payment-test-number">
 
-                            <h2 class="os-section-title">
-                                Complete Payment
-                            </h2>
+                                    <span>Visa Test</span>
 
-                            <div class="os-payment-card">
+                                    <code>4242 4242 4242 4242</code>
 
-                                <c:choose>
+                                </div>
 
-                                    <%-- ALREADY PAID --%>
+                                <div class="payment-test-number">
 
-                                    <c:when test="${payment.status eq 'PAID'}">
+                                    <span>Mastercard Test</span>
 
-                                        <div class="alert alert-success">
+                                    <code>5555 5555 5555 4444</code>
 
-                                            <h4 class="mb-2">
-                                                Payment Completed
-                                            </h4>
-
-                                            <p class="mb-0">
-                                                This order has already been paid.
-                                                No further payment is required.
-                                            </p>
-
-                                        </div>
-
-                                        <a href="${pageContext.request.contextPath}/orders"
-                                           class="btn btn-dark">
-
-                                            View My Orders
-
-                                        </a>
-
-                                    </c:when>
-
-
-                                    <%-- CANCELLED ORDER --%>
-
-                                    <c:when test="${order.status eq 'CANCELLED'}">
-
-                                        <div class="alert alert-danger">
-
-                                            <h4 class="mb-2">
-                                                Order Cancelled
-                                            </h4>
-
-                                            <p class="mb-0">
-                                                Payment is unavailable because
-                                                this order has been cancelled.
-                                            </p>
-
-                                        </div>
-
-                                    </c:when>
-
-
-                                    <%-- CASH ON DELIVERY --%>
-
-                                    <c:when test="${payment.method eq 'CASH_ON_DELIVERY'}">
-
-                                        <div class="alert alert-info">
-
-                                            <h4 class="mb-2">
-                                                Cash on Delivery
-                                            </h4>
-
-                                            <p class="mb-0">
-                                                Your order has been placed.
-                                                Please prepare the payment amount
-                                                when your order is delivered.
-                                            </p>
-
-                                        </div>
-
-                                        <a href="${pageContext.request.contextPath}/orders"
-                                           class="btn btn-dark">
-
-                                            Track My Order
-
-                                        </a>
-
-                                    </c:when>
-
-
-                                    <%-- CARD PAYMENT FORM --%>
-
-                                    <c:when test="${payment.method eq 'CARD'
-                                        and order.status eq 'PENDING'
-                                        and payment.status eq 'PENDING'}">
-
-                                        <div class="os-card-preview">
-
-                                            <div class="os-card-preview-title">
-                                                OnlineStore
-                                            </div>
-
-                                            <div class="os-card-preview-number"
-                                                 id="previewNumber">
-
-                                                **** **** **** ****
-
-                                            </div>
-
-                                            <div class="os-card-preview-footer">
-
-                                                <div>
-
-                                                    <span class="os-card-preview-label">
-                                                        Cardholder
-                                                    </span>
-
-                                                    <span class="os-card-preview-value"
-                                                          id="previewName">
-
-                                                        YOUR NAME
-
-                                                    </span>
-
-                                                </div>
-
-                                                <div>
-
-                                                    <span class="os-card-preview-label">
-                                                        Expires
-                                                    </span>
-
-                                                    <span class="os-card-preview-value"
-                                                          id="previewExpiry">
-
-                                                        MM/YY
-
-                                                    </span>
-
-                                                </div>
-
-                                            </div>
-
-                                        </div>
-
-
-                                        <h4 class="mb-3">
-                                            Demo Card Details
-                                        </h4>
-
-
-                                        <div class="os-demo-note">
-
-                                            <strong class="d-block mb-2">
-                                                Educational Payment Simulation
-                                            </strong>
-
-                                            <p class="mb-2">
-                                                No real money will be charged.
-                                                Use only the test card numbers
-                                                listed below. Never enter details
-                                                from a real payment card.
-                                            </p>
-
-                                            <div class="mb-1">
-                                                Visa Test:
-                                                <code>4242 4242 4242 4242</code>
-                                            </div>
-
-                                            <div>
-                                                Mastercard Test:
-                                                <code>5555 5555 5555 4444</code>
-                                            </div>
-
-                                        </div>
-
-
-                                        <form action="${pageContext.request.contextPath}/payment"
-                                              method="post"
-                                              id="demoPaymentForm"
-                                              class="os-payment-form"
-                                              autocomplete="off">
-
-                                            <input type="hidden"
-                                                   name="action"
-                                                   value="pay">
-
-                                            <input type="hidden"
-                                                   name="orderId"
-                                                   value="${order.id}">
-
-
-                                            <%-- CARDHOLDER NAME --%>
-
-                                            <div class="mb-3">
-
-                                                <label for="cardHolder"
-                                                       class="form-label">
-
-                                                    Cardholder Name
-
-                                                </label>
-
-                                                <input type="text"
-                                                       class="form-control"
-                                                       id="cardHolder"
-                                                       name="cardHolder"
-                                                       maxlength="80"
-                                                       minlength="3"
-                                                       pattern="[A-Za-z][A-Za-z .'-]{1,79}"
-                                                       placeholder="Ahmed Mohamed"
-                                                       autocomplete="off"
-                                                       required>
-
-                                            </div>
-
-
-                                            <%-- CARD NUMBER --%>
-
-                                            <div class="mb-3">
-
-                                                <label for="cardNumber"
-                                                       class="form-label">
-
-                                                    Demo Card Number
-
-                                                </label>
-
-                                                <input type="text"
-                                                       class="form-control"
-                                                       id="cardNumber"
-                                                       name="cardNumber"
-                                                       inputmode="numeric"
-                                                       maxlength="19"
-                                                       placeholder="4242 4242 4242 4242"
-                                                       autocomplete="off"
-                                                       spellcheck="false"
-                                                       required>
-
-                                                <small class="text-muted">
-                                                    Enter one of the supported
-                                                    demo card numbers.
-                                                </small>
-
-                                            </div>
-
-
-                                            <%-- EXPIRY DATE --%>
-
-                                            <div class="row g-3 mb-3">
-
-                                                <div class="col-12 col-md-6">
-
-                                                    <label for="expiryMonth"
-                                                           class="form-label">
-
-                                                        Expiry Month
-
-                                                    </label>
-
-                                                    <select class="form-select"
-                                                            id="expiryMonth"
-                                                            name="expiryMonth"
-                                                            required>
-
-                                                        <option value="">
-                                                            Select Month
-                                                        </option>
-
-                                                        <c:forEach begin="1"
-                                                                   end="12"
-                                                                   var="month">
-
-                                                            <option value="${month}">
-                                                                <fmt:formatNumber
-                                                                    value="${month}"
-                                                                    minIntegerDigits="2" />
-                                                            </option>
-
-                                                        </c:forEach>
-
-                                                    </select>
-
-                                                </div>
-
-
-                                                <div class="col-12 col-md-6">
-
-                                                    <label for="expiryYear"
-                                                           class="form-label">
-
-                                                        Expiry Year
-
-                                                    </label>
-
-                                                    <input type="text"
-                                                           class="form-control"
-                                                           id="expiryYear"
-                                                           name="expiryYear"
-                                                           inputmode="numeric"
-                                                           minlength="4"
-                                                           maxlength="4"
-                                                           pattern="[0-9]{4}"
-                                                           placeholder="2030"
-                                                           autocomplete="off"
-                                                           required>
-
-                                                </div>
-
-                                            </div>
-
-
-                                            <%-- CVV --%>
-
-                                            <div class="mb-4">
-
-                                                <label for="cvv"
-                                                       class="form-label">
-
-                                                    Demo CVV
-
-                                                </label>
-
-                                                <input type="password"
-                                                       class="form-control"
-                                                       id="cvv"
-                                                       name="cvv"
-                                                       inputmode="numeric"
-                                                       minlength="3"
-                                                       maxlength="3"
-                                                       pattern="[0-9]{3}"
-                                                       placeholder="123"
-                                                       autocomplete="off"
-                                                       spellcheck="false"
-                                                       required>
-
-                                                <small class="text-muted">
-                                                    Use any 3-digit demo value.
-                                                    Do not enter a real CVV.
-                                                </small>
-
-                                            </div>
-
-
-                                            <%-- CONFIRM PAYMENT --%>
-
-                                            <button type="submit"
-                                                    class="btn btn-dark w-100 os-payment-submit"
-                                                    id="payButton">
-
-                                                Confirm Demo Payment
-
-                                            </button>
-
-
-                                            <p class="text-muted small text-center mt-3 mb-0">
-
-                                                Demonstration only.
-                                                No payment processor is connected.
-
-                                            </p>
-
-                                        </form>
-
-                                    </c:when>
-
-
-                                    <%-- PAYMENT UNAVAILABLE --%>
-
-                                    <c:otherwise>
-
-                                        <div class="alert alert-warning">
-
-                                            <h4 class="mb-2">
-                                                Payment Unavailable
-                                            </h4>
-
-                                            <p class="mb-0">
-                                                This order cannot be paid
-                                                in its current state.
-                                            </p>
-
-                                        </div>
-
-                                        <a href="${pageContext.request.contextPath}/orders"
-                                           class="btn btn-outline-dark">
-
-                                            Back to My Orders
-
-                                        </a>
-
-                                    </c:otherwise>
-
-                                </c:choose>
+                                </div>
 
                             </div>
 
-                        </section>
+
+                            <%-- PAYMENT FORM --%>
+
+                            <form action="${pageContext.request.contextPath}/payment"
+                                  method="post"
+                                  id="demoPaymentForm"
+                                  autocomplete="off">
+
+                                <input type="hidden"
+                                       name="action"
+                                       value="pay">
+
+                                <input type="hidden"
+                                       name="orderId"
+                                       value="${order.id}">
+
+
+                                <%-- CARDHOLDER --%>
+
+                                <div class="payment-field">
+
+                                    <label for="cardHolder">
+
+                                        Cardholder name
+
+                                    </label>
+
+                                    <input type="text"
+                                           id="cardHolder"
+                                           name="cardHolder"
+                                           maxlength="80"
+                                           minlength="3"
+                                           pattern="[A-Za-z][A-Za-z .'\-]{1,79}"
+                                           placeholder="Ahmed Mohamed"
+                                           autocomplete="off"
+                                           required>
+
+                                </div>
+
+
+                                <%-- CARD NUMBER --%>
+
+                                <div class="payment-field">
+
+                                    <label for="cardNumber">
+
+                                        Demo card number
+
+                                    </label>
+
+                                    <input type="text"
+                                           id="cardNumber"
+                                           name="cardNumber"
+                                           inputmode="numeric"
+                                           maxlength="19"
+                                           placeholder="4242 4242 4242 4242"
+                                           autocomplete="off"
+                                           spellcheck="false"
+                                           required>
+
+                                    <div class="payment-field-hint">
+
+                                        Use one of the supported demo cards above.
+
+                                    </div>
+
+                                </div>
+
+
+                                <%-- EXPIRY DATE --%>
+
+                                <div class="payment-fields-row">
+
+                                    <div class="payment-field">
+
+                                        <label for="expiryMonth">
+
+                                            Expiry month
+
+                                        </label>
+
+                                        <select id="expiryMonth"
+                                                name="expiryMonth"
+                                                required>
+
+                                            <option value="">
+
+                                                Select Month
+
+                                            </option>
+
+                                            <c:forEach begin="1"
+                                                       end="12"
+                                                       var="month">
+
+                                                <option value="${month}">
+
+                                                    <fmt:formatNumber
+                                                        value="${month}"
+                                                        minIntegerDigits="2" />
+
+                                                </option>
+
+                                            </c:forEach>
+
+                                        </select>
+
+                                    </div>
+
+
+                                    <div class="payment-field">
+
+                                        <label for="expiryYear">
+
+                                            Expiry year
+
+                                        </label>
+
+                                        <input type="text"
+                                               id="expiryYear"
+                                               name="expiryYear"
+                                               inputmode="numeric"
+                                               minlength="4"
+                                               maxlength="4"
+                                               pattern="[0-9]{4}"
+                                               placeholder="2030"
+                                               autocomplete="off"
+                                               required>
+
+                                    </div>
+
+                                </div>
+
+
+                                <%-- CVV --%>
+
+                                <div class="payment-field">
+
+                                    <label for="cvv">
+
+                                        Demo CVV
+
+                                    </label>
+
+                                    <input type="password"
+                                           id="cvv"
+                                           name="cvv"
+                                           inputmode="numeric"
+                                           minlength="3"
+                                           maxlength="3"
+                                           pattern="[0-9]{3}"
+                                           placeholder="123"
+                                           autocomplete="off"
+                                           spellcheck="false"
+                                           required>
+
+                                    <div class="payment-field-hint">
+
+                                        Use any 3-digit demo value.
+                                        Never enter a real CVV.
+
+                                    </div>
+
+                                </div>
+
+
+                                <%-- SUBMIT BUTTON --%>
+
+                                <button type="submit"
+                                        class="payment-submit"
+                                        id="payButton">
+
+                                    Confirm Demo Payment
+
+                                </button>
+
+
+                                <p class="payment-security-note">
+
+                                    Demonstration only.
+                                    No real payment processor is connected.
+
+                                </p>
+
+                            </form>
+
+                        </c:when>
+
+
+                        <%-- PAYMENT UNAVAILABLE --%>
+
+                        <c:otherwise>
+
+                            <div class="payment-result">
+
+                                <div class="payment-result-icon error">
+
+                                    !
+
+                                </div>
+
+                                <h2>Payment unavailable</h2>
+
+                                <p>
+                                    This order cannot be paid
+                                    in its current state.
+                                </p>
+
+                                <a href="${pageContext.request.contextPath}/orders"
+                                   class="payment-result-link">
+
+                                    Back to My Orders
+
+                                </a>
+
+                            </div>
+
+                        </c:otherwise>
+
+                    </c:choose>
+
+                </section>
+
+
+                <%-- RIGHT SIDE - ORDER SUMMARY --%>
+
+                <aside class="payment-summary">
+
+                    <h2>Order summary</h2>
+
+
+                    <div class="payment-order-heading">
+
+                        <div class="payment-order-icon">
+
+                            <svg viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.7"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round"
+                                 aria-hidden="true">
+
+                                <rect x="4" y="6"
+                                      width="16" height="15"
+                                      rx="2"/>
+
+                                <path d="M9 6V3h6v3M8 12h8M8 16h6"/>
+
+                            </svg>
+
+                        </div>
+
+                        <div>
+
+                            <div class="payment-order-number">
+
+                                Order #<c:out value="${order.id}" />
+
+                            </div>
+
+                            <div class="payment-order-caption">
+
+                                OnlineStore purchase
+
+                            </div>
+
+                        </div>
 
                     </div>
 
-                </div>
 
-            </c:otherwise>
+                    <%-- ORDER STATUS --%>
 
-        </c:choose>
+                    <div class="payment-summary-row">
 
-    </div>
+                        <span>Order status</span>
+
+                        <span class="payment-status neutral">
+
+                            <c:out value="${order.status}" />
+
+                        </span>
+
+                    </div>
+
+
+                    <%-- PAYMENT METHOD --%>
+
+                    <div class="payment-summary-row">
+
+                        <span>Payment method</span>
+
+                        <strong>
+
+                            <c:choose>
+
+                                <c:when test="${payment.method eq 'CARD'}">
+
+                                    Card (Demo)
+
+                                </c:when>
+
+                                <c:when test="${payment.method eq 'CASH_ON_DELIVERY'}">
+
+                                    Cash on Delivery
+
+                                </c:when>
+
+                                <c:otherwise>
+
+                                    <c:out value="${payment.method}"
+                                           default="Not Selected" />
+
+                                </c:otherwise>
+
+                            </c:choose>
+
+                        </strong>
+
+                    </div>
+
+
+                    <%-- PAYMENT STATUS --%>
+
+                    <div class="payment-summary-row">
+
+                        <span>Payment status</span>
+
+                        <c:choose>
+
+                            <c:when test="${payment.status eq 'PAID'}">
+
+                                <span class="payment-status paid">
+
+                                    Paid
+
+                                </span>
+
+                            </c:when>
+
+                            <c:when test="${payment.status eq 'FAILED'}">
+
+                                <span class="payment-status failed">
+
+                                    Failed
+
+                                </span>
+
+                            </c:when>
+
+                            <c:otherwise>
+
+                                <span class="payment-status pending">
+
+                                    Pending
+
+                                </span>
+
+                            </c:otherwise>
+
+                        </c:choose>
+
+                    </div>
+
+
+                    <%-- TOTAL AMOUNT --%>
+
+                    <div class="payment-total">
+
+                        <span>Total amount</span>
+
+                        <span class="payment-total-value">
+
+                            <fmt:formatNumber
+                                value="${order.totalAmount}"
+                                minFractionDigits="2"
+                                maxFractionDigits="2" />
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="payment-summary-note">
+
+                        You can review your payment status
+                        and track your delivery progress
+                        from the My Orders page.
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </c:otherwise>
+
+    </c:choose>
 
 </main>
 
@@ -784,10 +1311,11 @@
         const payButton = document.getElementById("payButton");
 
 
-        // Format the demo card number while typing.
+        // FORMAT DEMO CARD NUMBER
+
         cardNumber.addEventListener("input", function () {
 
-            let digits = cardNumber.value
+            const digits = cardNumber.value
                 .replace(/\D/g, "")
                 .slice(0, 16);
 
@@ -797,16 +1325,18 @@
                 ? groups.join(" ")
                 : "";
 
-            // Display only masked digits in the preview.
             const lastFour = digits.slice(-4);
 
             previewNumber.textContent = digits.length === 16
                 ? "**** **** **** " + lastFour
                 : "**** **** **** ****";
+
+            cardNumber.setCustomValidity("");
         });
 
 
-        // Update the displayed cardholder name.
+        // UPDATE CARDHOLDER PREVIEW
+
         cardHolder.addEventListener("input", function () {
 
             const name = cardHolder.value.trim();
@@ -817,7 +1347,8 @@
         });
 
 
-        // Update the displayed expiry date.
+        // UPDATE EXPIRY PREVIEW
+
         function updateExpiryPreview() {
 
             const month = expiryMonth.value;
@@ -827,19 +1358,20 @@
                 ? month.padStart(2, "0")
                 : "MM";
 
-            const formattedYear =
-                /^[0-9]{4}$/.test(year)
-                    ? year.slice(-2)
-                    : "YY";
+            const formattedYear = /^[0-9]{4}$/.test(year)
+                ? year.slice(-2)
+                : "YY";
 
             previewExpiry.textContent =
                 formattedMonth + "/" + formattedYear;
         }
 
+
         expiryMonth.addEventListener(
             "change",
             updateExpiryPreview
         );
+
 
         expiryYear.addEventListener("input", function () {
 
@@ -851,7 +1383,8 @@
         });
 
 
-        // Allow numbers only in the demo CVV field.
+        // NUMERIC DEMO CVV
+
         cvv.addEventListener("input", function () {
 
             cvv.value = cvv.value
@@ -860,21 +1393,22 @@
         });
 
 
-        // Client-side convenience checks.
-        // The server performs the actual validation.
+        // VALIDATE DEMO PAYMENT
+
         form.addEventListener("submit", function (event) {
 
             const number = cardNumber.value.replace(/\s/g, "");
 
-            if (!/^[0-9]{16}$/.test(number)) {
+            if (!/^\d{16}$/.test(number)) {
 
                 event.preventDefault();
 
                 cardNumber.setCustomValidity(
-                    "Enter a 16-digit demo card number."
+                    "Please enter a valid 16-digit demo card number."
                 );
 
                 cardNumber.reportValidity();
+
                 return;
             }
 
@@ -885,17 +1419,23 @@
                 event.preventDefault();
 
                 form.reportValidity();
+
                 return;
             }
 
-            // Prevent repeated clicks during submission.
             payButton.disabled = true;
-            payButton.textContent = "Processing Demo Payment...";
+
+            payButton.textContent =
+                "Processing Demo Payment...";
         });
 
 
-        cardNumber.addEventListener("input", function () {
-            cardNumber.setCustomValidity("");
+        window.addEventListener("pageshow", function () {
+
+            payButton.disabled = false;
+
+            payButton.textContent =
+                "Confirm Demo Payment";
         });
 
     })();

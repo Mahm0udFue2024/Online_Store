@@ -2,438 +2,768 @@
 <%@ page isELIgnored="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
-<%-- ==========================================
-     ONLINESTORE - RESPONSIVE SHARED HEADER
-========================================== --%>
-
 <style>
-    .os-navbar {
-        min-height: 76px;
-        background: #ffffff !important;
-        border-bottom: 1px solid #e9ecef;
-        box-shadow: 0 2px 14px rgba(0,0,0,0.035);
-        position: relative;
+
+    /* AIRBNB INSPIRED NAVIGATION */
+
+    .store-header {
+        position: sticky;
+        top: 0;
         z-index: 1030;
+        background: #ffffff;
+        border-bottom: 1px solid #dddddd;
     }
 
-    .os-navbar .navbar-brand {
-        font-size: 1.35rem;
-        font-weight: 700;
-        letter-spacing: 1px;
-        color: #151b26;
-        white-space: nowrap;
+    .store-header-inner {
+        max-width: 1440px;
+        min-height: 80px;
+        margin: 0 auto;
+        padding: 12px 40px;
     }
 
-    .os-navbar .nav-link {
-        font-size: 0.72rem;
-        font-weight: 600;
-        letter-spacing: 0.5px;
-        color: #49515e;
-        padding: 12px 10px !important;
-        white-space: nowrap;
-        transition: color 0.2s ease;
-    }
+    /* BRAND */
 
-    .os-navbar .nav-link:hover,
-    .os-navbar .nav-link:focus {
-        color: #111111;
-    }
-
-    .os-navbar .dropdown-menu {
-        border: 1px solid #edf0f3;
-        border-radius: 12px;
-        padding: 8px;
-        min-width: 210px;
-        box-shadow: 0 12px 32px rgba(0,0,0,0.09);
-    }
-
-    .os-navbar .dropdown-item {
-        border-radius: 7px;
-        padding: 11px 14px;
-        font-size: 0.75rem;
-        font-weight: 500;
-        white-space: nowrap;
-    }
-
-    .os-navbar .dropdown-item:hover {
-        background: #f3f5f8;
-    }
-
-    .os-navbar .os-account {
-        display: flex;
+    .store-brand {
+        display: inline-flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
+        color: #ff385c;
+        font-size: 25px;
+        font-weight: 700;
+        letter-spacing: -1.3px;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .store-brand:hover {
+        color: #e00b41;
+    }
+
+    .store-brand svg {
+        width: 32px;
+        height: 32px;
         flex-shrink: 0;
     }
 
-    .os-navbar .os-user-name {
-        font-size: 0.75rem;
-        font-weight: 600;
-        color: #555d69;
-        max-width: 130px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+    /* NAVIGATION LINKS */
+
+    .store-navigation {
+        gap: 8px;
     }
 
-    .os-navbar .os-logout-btn {
-        border-radius: 7px;
-        padding: 10px 17px;
+    .store-header .store-nav-link {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 18px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0;
+        text-transform: none;
+        color: #222222;
         white-space: nowrap;
-        font-size: 0.7rem;
-        font-weight: 600;
+        text-decoration: none;
+        transition: background .2s ease;
     }
 
-    .os-navbar .navbar-toggler {
-        border: 1px solid #e5e7eb;
+    .store-header .store-nav-link:hover {
+        color: #222222;
+        background: #f7f7f7;
+    }
+
+    .store-nav-link svg {
+        width: 19px;
+        height: 19px;
+        flex-shrink: 0;
+    }
+
+    /* ACCOUNT */
+
+    .store-account {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .store-account-trigger {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 48px;
+        padding: 7px 9px 7px 16px;
+        background: #ffffff;
+        color: #222222;
+        border: 1px solid #dddddd;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: box-shadow .2s ease;
+    }
+
+    .store-account-trigger:hover {
+        box-shadow: 0 2px 6px rgba(0,0,0,.10);
+    }
+
+    .store-account-avatar {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #6a6a6a;
+        color: #ffffff;
+    }
+
+    .store-account-avatar svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    /* ACCOUNT DROPDOWN */
+
+    .store-header .dropdown-menu {
+        min-width: 240px;
+        padding: 8px;
+        background: #ffffff;
+        border: 1px solid #ebebeb;
+        border-radius: 14px;
+        box-shadow: 0 2px 6px rgba(0,0,0,.04),
+                    0 4px 8px rgba(0,0,0,.10);
+    }
+
+    .store-header .dropdown-item {
+        padding: 13px 16px;
+        font-size: 14px;
+        font-weight: 500;
+        text-transform: none;
+        letter-spacing: 0;
         border-radius: 8px;
+        color: #222222;
+    }
+
+    .store-header .dropdown-item:hover {
+        background: #f7f7f7;
+        color: #222222;
+    }
+
+    .store-user-information {
+        padding: 12px 16px;
+        border-bottom: 1px solid #ebebeb;
+        margin-bottom: 6px;
+    }
+
+    .store-user-name {
+        color: #222222;
+        font-size: 15px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .store-user-role {
+        color: #6a6a6a;
+        font-size: 12px;
+        margin-top: 4px;
+    }
+
+    /* GUEST BUTTON */
+
+    .store-register {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 12px 22px;
+        background: #ff385c;
+        color: #ffffff;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .store-register:hover {
+        background: #e00b41;
+        color: #ffffff;
+    }
+
+    /* MOBILE NAVIGATION */
+
+    .store-header .navbar-toggler {
+        padding: 10px;
+        border: 1px solid #dddddd;
+        border-radius: 10px;
+        box-shadow: none;
     }
 
     @media (max-width: 991.98px) {
-        .os-navbar .navbar-collapse {
-            padding-top: 16px;
+
+        .store-header-inner {
+            min-height: 72px;
+            padding: 12px 20px;
+        }
+
+        .store-brand {
+            font-size: 22px;
+        }
+
+        .store-header .navbar-collapse {
+            padding-top: 20px;
             padding-bottom: 12px;
         }
 
-        .os-navbar .nav-link {
-            padding: 12px 8px !important;
+        .store-navigation {
+            gap: 4px;
         }
 
-        .os-navbar .dropdown-menu {
-            border: 0;
-            box-shadow: none;
-            background: #f7f8fa;
-            margin-bottom: 8px;
-        }
-
-        .os-navbar .os-account {
-            border-top: 1px solid #edf0f3;
+        .store-account {
+            margin-top: 16px;
             padding-top: 16px;
-            margin-top: 12px;
-            justify-content: space-between;
+            border-top: 1px solid #ebebeb;
+            flex-wrap: wrap;
+        }
+
+        .store-header .dropdown-menu {
+            max-width: 100%;
+            box-shadow: none;
         }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .store-header * {
+            transition: none;
+        }
+    }
+
 </style>
 
-<nav class="navbar navbar-expand-lg os-navbar">
-
-    <div class="container-fluid px-3 px-lg-4">
-
-        <%-- HOME URL BASED ON ROLE --%>
-
-        <c:choose>
-            <c:when test="${sessionScope.loggedInUser.role eq 'MANAGER'}">
-                <c:set var="homeUrl"
-                       value="${pageContext.request.contextPath}/manager/dashboard" />
-            </c:when>
-
-            <c:when test="${sessionScope.loggedInUser.role eq 'ADMIN'}">
-                <c:set var="homeUrl"
-                       value="${pageContext.request.contextPath}/admin/dashboard" />
-            </c:when>
-
-            <c:when test="${sessionScope.loggedInUser.role eq 'DELIVERY'}">
-                <c:set var="homeUrl"
-                       value="${pageContext.request.contextPath}/delivery/dashboard" />
-            </c:when>
-
-            <c:otherwise>
-                <c:set var="homeUrl"
-                       value="${pageContext.request.contextPath}/products" />
-            </c:otherwise>
-        </c:choose>
-
-        <%-- BRAND --%>
-
-        <a class="navbar-brand me-4" href="${homeUrl}">
-            ONLINESTORE
-        </a>
-
-        <%-- MOBILE MENU BUTTON --%>
-
-        <button class="navbar-toggler"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#onlineStoreNavbar"
-                aria-controls="onlineStoreNavbar"
-                aria-expanded="false"
-                aria-label="Toggle navigation">
-
-            <span class="navbar-toggler-icon"></span>
-
-        </button>
-
-        <div class="collapse navbar-collapse"
-             id="onlineStoreNavbar">
-
-            <ul class="navbar-nav align-items-lg-center gap-lg-2 me-lg-auto">
-
-                <%-- ==========================
-                     MANAGER NAVIGATION
-                ========================== --%>
-
-                <c:if test="${sessionScope.loggedInUser.role eq 'MANAGER'}">
-
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           href="${pageContext.request.contextPath}/manager/dashboard">
-                            Dashboard
-                        </a>
-                    </li>
-
-                    <li class="nav-item dropdown">
-
-                        <a class="nav-link dropdown-toggle"
-                           href="#"
-                           id="managerStoreMenu"
-                           role="button"
-                           data-bs-toggle="dropdown"
-                           aria-expanded="false">
-                            Store Management
-                        </a>
-
-                        <ul class="dropdown-menu"
-                            aria-labelledby="managerStoreMenu">
-
-                            <li>
-                                <a class="dropdown-item"
-                                   href="${pageContext.request.contextPath}/admin/products">
-                                    Products
-                                </a>
-                            </li>
-
-                            <li>
-                                <a class="dropdown-item"
-                                   href="${pageContext.request.contextPath}/admin/inventory">
-                                    Inventory
-                                </a>
-                            </li>
-
-                            <li>
-                                <a class="dropdown-item"
-                                   href="${pageContext.request.contextPath}/admin/orders">
-                                    Orders
-                                </a>
-                            </li>
-
-                        </ul>
-
-                    </li>
-
-                    <li class="nav-item dropdown">
-
-                        <a class="nav-link dropdown-toggle"
-                           href="#"
-                           id="managerAdminMenu"
-                           role="button"
-                           data-bs-toggle="dropdown"
-                           aria-expanded="false">
-                            Administration
-                        </a>
-
-                        <ul class="dropdown-menu"
-                            aria-labelledby="managerAdminMenu">
-
-                            <li>
-                                <a class="dropdown-item"
-                                   href="${pageContext.request.contextPath}/manager/admins">
-                                    Admin Management
-                                </a>
-                            </li>
-
-                            <li>
-                                <a class="dropdown-item"
-                                   href="${pageContext.request.contextPath}/admin/dashboard">
-                                    Admin Dashboard
-                                </a>
-                            </li>
-
-                            <li>
-                                <a class="dropdown-item"
-                                   href="${pageContext.request.contextPath}/admin/users">
-                                    User Management
-                                </a>
-                            </li>
-
-                        </ul>
-
-                    </li>
-
-                </c:if>
-
-                <%-- ==========================
-                     ADMIN NAVIGATION
-                ========================== --%>
-
-                <c:if test="${sessionScope.loggedInUser.role eq 'ADMIN'}">
-
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           href="${pageContext.request.contextPath}/admin/dashboard">
-                            Dashboard
-                        </a>
-                    </li>
-
-                    <li class="nav-item dropdown">
-
-                        <a class="nav-link dropdown-toggle"
-                           href="#"
-                           id="adminManagementMenu"
-                           role="button"
-                           data-bs-toggle="dropdown"
-                           aria-expanded="false">
-                            Store Management
-                        </a>
-
-                        <ul class="dropdown-menu"
-                            aria-labelledby="adminManagementMenu">
-
-                            <li>
-                                <a class="dropdown-item"
-                                   href="${pageContext.request.contextPath}/admin/users">
-                                    User Management
-                                </a>
-                            </li>
-
-                            <li>
-                                <a class="dropdown-item"
-                                   href="${pageContext.request.contextPath}/admin/products">
-                                    Products
-                                </a>
-                            </li>
-
-                            <li>
-                                <a class="dropdown-item"
-                                   href="${pageContext.request.contextPath}/admin/inventory">
-                                    Inventory
-                                </a>
-                            </li>
-
-                            <li>
-                                <a class="dropdown-item"
-                                   href="${pageContext.request.contextPath}/admin/orders">
-                                    Orders
-                                </a>
-                            </li>
 
-                        </ul>
-
-                    </li>
+<%-- HOME URL BASED ON USER ROLE --%>
 
-                </c:if>
-
-                <%-- ==========================
-                     CUSTOMER NAVIGATION
-                ========================== --%>
+<c:choose>
 
-                <c:if test="${sessionScope.loggedInUser.role eq 'CUSTOMER'}">
+    <c:when test="${sessionScope.loggedInUser.role eq 'MANAGER'}">
 
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           href="${pageContext.request.contextPath}/products">
-                            Products
-                        </a>
-                    </li>
+        <c:set var="homeUrl"
+               value="${pageContext.request.contextPath}/manager/dashboard" />
 
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           href="${pageContext.request.contextPath}/cart">
-                            Shopping Cart
-                        </a>
-                    </li>
+    </c:when>
 
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           href="${pageContext.request.contextPath}/orders">
-                            My Orders
-                        </a>
-                    </li>
+    <c:when test="${sessionScope.loggedInUser.role eq 'ADMIN'}">
 
-                </c:if>
+        <c:set var="homeUrl"
+               value="${pageContext.request.contextPath}/admin/dashboard" />
 
-                <%-- ==========================
-                     DELIVERY NAVIGATION
-                ========================== --%>
+    </c:when>
 
-                <c:if test="${sessionScope.loggedInUser.role eq 'DELIVERY'}">
+    <c:when test="${sessionScope.loggedInUser.role eq 'DELIVERY'}">
 
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           href="${pageContext.request.contextPath}/delivery/dashboard">
-                            Delivery Dashboard
-                        </a>
-                    </li>
+        <c:set var="homeUrl"
+               value="${pageContext.request.contextPath}/delivery/dashboard" />
 
-                </c:if>
+    </c:when>
 
-                <%-- ==========================
-                     GUEST NAVIGATION
-                ========================== --%>
+    <c:otherwise>
 
-                <c:if test="${empty sessionScope.loggedInUser}">
+        <c:set var="homeUrl"
+               value="${pageContext.request.contextPath}/products" />
 
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           href="${pageContext.request.contextPath}/products">
-                            Products
-                        </a>
-                    </li>
+    </c:otherwise>
 
-                </c:if>
+</c:choose>
 
-            </ul>
 
-            <%-- ==========================
-                 USER ACCOUNT
-            ========================== --%>
+<header class="store-header">
 
-            <div class="os-account">
+    <nav class="navbar navbar-expand-lg p-0">
 
-                <c:choose>
+        <div class="container-fluid store-header-inner">
 
-                    <c:when test="${not empty sessionScope.loggedInUser}">
+            <%-- BRAND --%>
 
-                        <span class="os-user-name"
-                              title="<c:out value='${sessionScope.loggedInUser.username}' />">
-                            <c:out value="${sessionScope.loggedInUser.username}" />
-                        </span>
+            <a class="store-brand" href="${homeUrl}">
 
-                        <form action="${pageContext.request.contextPath}/logout"
-                              method="post"
-                              class="m-0">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
 
-                            <button type="submit"
-                                    class="btn btn-outline-dark btn-sm os-logout-btn">
-                                Logout
-                            </button>
+                    <path d="M4 7h16l1 14H3L4 7Z"/>
 
-                        </form>
+                    <path d="M8 9V6a4 4 0 0 1 8 0v3"/>
 
-                    </c:when>
+                </svg>
 
-                    <c:otherwise>
+                onlinestore
 
-                        <a href="${pageContext.request.contextPath}/login"
-                           class="btn btn-outline-dark btn-sm os-logout-btn">
-                            Login
-                        </a>
+            </a>
 
-                        <a href="${pageContext.request.contextPath}/register"
-                           class="btn btn-dark btn-sm os-logout-btn">
-                            Register
-                        </a>
 
-                    </c:otherwise>
+            <%-- MOBILE MENU --%>
 
-                </c:choose>
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#onlineStoreNavbar"
+                    aria-controls="onlineStoreNavbar"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+
+                <span class="navbar-toggler-icon"></span>
+
+            </button>
+
+
+            <div class="collapse navbar-collapse"
+                 id="onlineStoreNavbar">
+
+                <ul class="navbar-nav mx-lg-auto
+                           align-items-lg-center store-navigation">
+
+
+                    <%-- CUSTOMER & GUEST NAVIGATION --%>
+
+                    <c:if test="${empty sessionScope.loggedInUser
+                                  or sessionScope.loggedInUser.role eq 'CUSTOMER'}">
+
+                        <li class="nav-item">
+
+                            <a class="store-nav-link"
+                               href="${pageContext.request.contextPath}/products">
+
+                                <svg viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.6"
+                                     aria-hidden="true">
+
+                                    <rect x="3" y="3"
+                                          width="7" height="7" rx="1"/>
+
+                                    <rect x="14" y="3"
+                                          width="7" height="7" rx="1"/>
+
+                                    <rect x="3" y="14"
+                                          width="7" height="7" rx="1"/>
+
+                                    <rect x="14" y="14"
+                                          width="7" height="7" rx="1"/>
+
+                                </svg>
+
+                                Explore Products
+
+                            </a>
+
+                        </li>
+
+                    </c:if>
+
+
+                    <c:if test="${sessionScope.loggedInUser.role eq 'CUSTOMER'}">
+
+                        <li class="nav-item">
+
+                            <a class="store-nav-link"
+                               href="${pageContext.request.contextPath}/cart">
+
+                                <svg viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.7"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round"
+                                     aria-hidden="true">
+
+                                    <path d="M3 3h2l3 12h11l3-9H6"/>
+
+                                    <circle cx="9" cy="20" r="1"/>
+
+                                    <circle cx="19" cy="20" r="1"/>
+
+                                </svg>
+
+                                Shopping Cart
+
+                            </a>
+
+                        </li>
+
+                        <li class="nav-item">
+
+                            <a class="store-nav-link"
+                               href="${pageContext.request.contextPath}/orders">
+
+                                <svg viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.7"
+                                     stroke-linejoin="round"
+                                     aria-hidden="true">
+
+                                    <rect x="4" y="6"
+                                          width="16" height="15" rx="2"/>
+
+                                    <path d="M9 6V3h6v3M8 12h8M8 16h6"/>
+
+                                </svg>
+
+                                My Orders
+
+                            </a>
+
+                        </li>
+
+                    </c:if>
+
+
+                    <%-- ADMIN NAVIGATION --%>
+
+                    <c:if test="${sessionScope.loggedInUser.role eq 'ADMIN'}">
+
+                        <li class="nav-item">
+
+                            <a class="store-nav-link"
+                               href="${pageContext.request.contextPath}/admin/dashboard">
+
+                                Dashboard
+
+                            </a>
+
+                        </li>
+
+                        <li class="nav-item dropdown">
+
+                            <a class="store-nav-link dropdown-toggle"
+                               href="#"
+                               role="button"
+                               data-bs-toggle="dropdown"
+                               aria-expanded="false">
+
+                                Store Management
+
+                            </a>
+
+                            <ul class="dropdown-menu">
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       href="${pageContext.request.contextPath}/admin/products">
+                                        Products
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       href="${pageContext.request.contextPath}/admin/inventory">
+                                        Inventory
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       href="${pageContext.request.contextPath}/admin/orders">
+                                        Orders
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       href="${pageContext.request.contextPath}/admin/users">
+                                        User Management
+                                    </a>
+                                </li>
+
+                            </ul>
+
+                        </li>
+
+                    </c:if>
+
+
+                    <%-- MANAGER NAVIGATION --%>
+
+                    <c:if test="${sessionScope.loggedInUser.role eq 'MANAGER'}">
+
+                        <li class="nav-item">
+
+                            <a class="store-nav-link"
+                               href="${pageContext.request.contextPath}/manager/dashboard">
+
+                                Dashboard
+
+                            </a>
+
+                        </li>
+
+                        <li class="nav-item dropdown">
+
+                            <a class="store-nav-link dropdown-toggle"
+                               href="#"
+                               role="button"
+                               data-bs-toggle="dropdown"
+                               aria-expanded="false">
+
+                                Store Management
+
+                            </a>
+
+                            <ul class="dropdown-menu">
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       href="${pageContext.request.contextPath}/admin/products">
+                                        Products
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       href="${pageContext.request.contextPath}/admin/inventory">
+                                        Inventory
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       href="${pageContext.request.contextPath}/admin/orders">
+                                        Orders
+                                    </a>
+                                </li>
+
+                            </ul>
+
+                        </li>
+
+                        <li class="nav-item dropdown">
+
+                            <a class="store-nav-link dropdown-toggle"
+                               href="#"
+                               role="button"
+                               data-bs-toggle="dropdown"
+                               aria-expanded="false">
+
+                                Administration
+
+                            </a>
+
+                            <ul class="dropdown-menu">
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       href="${pageContext.request.contextPath}/manager/admins">
+                                        Admin Management
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       href="${pageContext.request.contextPath}/admin/dashboard">
+                                        Admin Dashboard
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       href="${pageContext.request.contextPath}/admin/users">
+                                        User Management
+                                    </a>
+                                </li>
+
+                            </ul>
+
+                        </li>
+
+                    </c:if>
+
+
+                    <%-- DELIVERY NAVIGATION --%>
+
+                    <c:if test="${sessionScope.loggedInUser.role eq 'DELIVERY'}">
+
+                        <li class="nav-item">
+
+                            <a class="store-nav-link"
+                               href="${pageContext.request.contextPath}/delivery/dashboard">
+
+                                Delivery Dashboard
+
+                            </a>
+
+                        </li>
+
+                    </c:if>
+
+                </ul>
+
+
+                <%-- ACCOUNT AREA --%>
+
+                <div class="store-account">
+
+                    <c:choose>
+
+                        <c:when test="${not empty sessionScope.loggedInUser}">
+
+                            <div class="dropdown">
+
+                                <button class="store-account-trigger"
+                                        type="button"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false"
+                                        aria-label="Account menu">
+
+                                    <svg width="18"
+                                         height="18"
+                                         viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="2"
+                                         stroke-linecap="round"
+                                         aria-hidden="true">
+
+                                        <path d="M4 6h16M4 12h16M4 18h16"/>
+
+                                    </svg>
+
+                                    <span class="store-account-avatar">
+
+                                        <svg viewBox="0 0 24 24"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="1.8"
+                                             stroke-linecap="round"
+                                             aria-hidden="true">
+
+                                            <circle cx="12" cy="8" r="4"/>
+
+                                            <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+
+                                        </svg>
+
+                                    </span>
+
+                                </button>
+
+
+                                <ul class="dropdown-menu dropdown-menu-end">
+
+                                    <li class="store-user-information">
+
+                                        <div class="store-user-name">
+
+                                            <c:out value="${sessionScope.loggedInUser.username}" />
+
+                                        </div>
+
+                                        <div class="store-user-role">
+
+                                            <c:out value="${sessionScope.loggedInUser.role}" />
+
+                                            Account
+
+                                        </div>
+
+                                    </li>
+
+                                    <c:if test="${sessionScope.loggedInUser.role eq 'CUSTOMER'}">
+
+                                        <li>
+
+                                            <a class="dropdown-item"
+                                               href="${pageContext.request.contextPath}/orders">
+
+                                                My Orders
+
+                                            </a>
+
+                                        </li>
+
+                                        <li>
+
+                                            <a class="dropdown-item"
+                                               href="${pageContext.request.contextPath}/cart">
+
+                                                Shopping Cart
+
+                                            </a>
+
+                                        </li>
+
+                                    </c:if>
+
+                                    <li>
+
+                                        <a class="dropdown-item"
+                                           href="${homeUrl}">
+
+                                            Home
+
+                                        </a>
+
+                                    </li>
+
+                                    <li>
+                                        <hr class="dropdown-divider">
+                                    </li>
+
+                                    <li>
+
+                                        <form action="${pageContext.request.contextPath}/logout"
+                                              method="post"
+                                              class="m-0">
+
+                                            <button type="submit"
+                                                    class="dropdown-item">
+
+                                                Log out
+
+                                            </button>
+
+                                        </form>
+
+                                    </li>
+
+                                </ul>
+
+                            </div>
+
+                        </c:when>
+
+                        <c:otherwise>
+
+                            <a href="${pageContext.request.contextPath}/login"
+                               class="store-nav-link">
+
+                                Log in
+
+                            </a>
+
+                            <a href="${pageContext.request.contextPath}/register"
+                               class="store-register">
+
+                                Sign up
+
+                            </a>
+
+                        </c:otherwise>
+
+                    </c:choose>
+
+                </div>
 
             </div>
 
         </div>
 
-    </div>
+    </nav>
 
-</nav>
+</header>
+
 
 <%-- BOOTSTRAP JAVASCRIPT --%>
 

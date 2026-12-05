@@ -1,3 +1,15 @@
-sudo -n service mysql start
+sudo -n service mysql start && sudo -n runuser -u tomcat -- env CATALINA_HOME=/usr/share/tomcat10 CATALINA_BASE=/var/lib/tomcat10 /usr/share/tomcat10/bin/startup.sh && cd /workspaces/codespaces-blank/OnlineStore && mvn package -DskipTests && sudo cp target/OnlineStore.war /var/lib/tomcat10/webapps/OnlineStore.war
 sudo -n runuser -u tomcat -- env CATALINA_HOME=/usr/share/tomcat10 CATALINA_BASE=/var/lib/tomcat10 /usr/share/tomcat10/bin/startup.sh
 cd /workspaces/codespaces-blank/OnlineStore && mvn package -DskipTests && sudo cp target/OnlineStore.war /var/lib/tomcat10/webapps/OnlineStore.war
+
+
+--- git ---
+cd /workspaces/codespaces-blank && git add -A && git commit -m "update project" && git push origin HEAD
+
+mvn clean package
+
+
+sudo service tomcat10 restart
+
+
+<--sudo service mysql start && sudo runuser -u tomcat -- env CATALINA_HOME=/usr/share/tomcat10 CATALINA_BASE=/var/lib/tomcat10 JAVA_HOME=/usr/local/sdkman/candidates/java/current /usr/share/tomcat10/bin/catalina.sh start-->
