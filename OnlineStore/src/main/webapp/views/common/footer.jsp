@@ -1,9 +1,10 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page isELIgnored="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
 <style>
 
-    /* AIRBNB INSPIRED FOOTER */
+    /* FOOTER */
 
     .store-footer {
         background: #f7f7f7;
@@ -167,11 +168,18 @@
 </style>
 
 
+<%-- CURRENT USER ROLE --%>
+
+<c:set var="footerRole"
+       value="${sessionScope.loggedInUser.role}" />
+
+
 <footer class="store-footer">
 
     <div class="store-footer-container">
 
         <div class="store-footer-grid">
+
 
             <%-- BRAND INFORMATION --%>
 
@@ -200,29 +208,44 @@
 
                     <c:choose>
 
-                        <c:when test="${sessionScope.loggedInUser.role eq 'MANAGER'}">
-                            Manage your team and oversee store
-                            operations from one central workspace.
-                        </c:when>
+                        <c:when test="${footerRole eq 'CUSTOMER'}">
 
-                        <c:when test="${sessionScope.loggedInUser.role eq 'ADMIN'}">
-                            Manage products, inventory, users
-                            and orders efficiently.
-                        </c:when>
-
-                        <c:when test="${sessionScope.loggedInUser.role eq 'DELIVERY'}">
-                            Manage assigned deliveries and keep
-                            customers connected with their orders.
-                        </c:when>
-
-                        <c:when test="${empty sessionScope.loggedInUser or sessionScope.loggedInUser.role eq 'CUSTOMER'}">
                             Discover products you'll love.
                             A simple and convenient online shopping
                             experience, designed around you.
+
+                        </c:when>
+
+                        <c:when test="${footerRole eq 'ADMIN'}">
+
+                            Manage products, inventory,
+                            customers and orders from one
+                            convenient workspace.
+
+                        </c:when>
+
+                        <c:when test="${footerRole eq 'MANAGER'}">
+
+                            Oversee store operations,
+                            manage your team and monitor
+                            business performance.
+
+                        </c:when>
+
+                        <c:when test="${footerRole eq 'DELIVERY'}">
+
+                            Manage your assigned shipments,
+                            track deliveries and keep
+                            orders moving efficiently.
+
                         </c:when>
 
                         <c:otherwise>
+
                             Welcome to OnlineStore.
+                            A simple and convenient
+                            online shopping experience.
+
                         </c:otherwise>
 
                     </c:choose>
@@ -236,37 +259,18 @@
 
             <div class="store-footer-column">
 
-                <h3 class="store-footer-heading">
+                <c:choose>
 
-                    <c:choose>
 
-                        <c:when test="${sessionScope.loggedInUser.role eq 'MANAGER'}">
-                            Management
-                        </c:when>
+                    <%-- CUSTOMER NAVIGATION --%>
 
-                        <c:when test="${sessionScope.loggedInUser.role eq 'ADMIN'}">
-                            Store Management
-                        </c:when>
+                    <c:when test="${footerRole eq 'CUSTOMER'}">
 
-                        <c:when test="${sessionScope.loggedInUser.role eq 'DELIVERY'}">
-                            Delivery Operations
-                        </c:when>
-
-                        <c:otherwise>
+                        <h3 class="store-footer-heading">
                             Explore
-                        </c:otherwise>
+                        </h3>
 
-                    </c:choose>
-
-                </h3>
-
-                <ul class="store-footer-links">
-
-                    <c:choose>
-
-                        <%-- CUSTOMER LINKS --%>
-
-                        <c:when test="${sessionScope.loggedInUser.role eq 'CUSTOMER'}">
+                        <ul class="store-footer-links">
 
                             <li>
                                 <a href="${pageContext.request.contextPath}/products">
@@ -280,22 +284,28 @@
                                 </a>
                             </li>
 
-                            <li>
-                                <a href="${pageContext.request.contextPath}/orders">
-                                    My Orders
-                                </a>
-                            </li>
+                        </ul>
 
-                        </c:when>
+                    </c:when>
 
 
-                        <%-- ADMIN LINKS --%>
+                    <%-- ADMIN NAVIGATION --%>
 
-                        <c:when test="${sessionScope.loggedInUser.role eq 'ADMIN'}">
+                    <c:when test="${footerRole eq 'ADMIN'}">
+
+                        <h3 class="store-footer-heading">
+                            Store Management
+                        </h3>
+
+                        <ul class="store-footer-links">
 
                             <li>
                                 <a href="${pageContext.request.contextPath}/admin/products">
                                     Product Management
+                                </a>
+
+<a href="${pageContext.request.contextPath}/admin/categories">
+                                    Category Management
                                 </a>
                             </li>
 
@@ -317,12 +327,20 @@
                                 </a>
                             </li>
 
-                        </c:when>
+                        </ul>
+
+                    </c:when>
 
 
-                        <%-- MANAGER LINKS --%>
+                    <%-- MANAGER NAVIGATION --%>
 
-                        <c:when test="${sessionScope.loggedInUser.role eq 'MANAGER'}">
+                    <c:when test="${footerRole eq 'MANAGER'}">
+
+                        <h3 class="store-footer-heading">
+                            Management
+                        </h3>
+
+                        <ul class="store-footer-links">
 
                             <li>
                                 <a href="${pageContext.request.contextPath}/manager/admins">
@@ -333,6 +351,10 @@
                             <li>
                                 <a href="${pageContext.request.contextPath}/admin/products">
                                     Product Management
+                                </a>
+
+<a href="${pageContext.request.contextPath}/admin/categories">
+                                    Category Management
                                 </a>
                             </li>
 
@@ -348,37 +370,53 @@
                                 </a>
                             </li>
 
-                        </c:when>
+                            <li>
+                                <a href="${pageContext.request.contextPath}/admin/users">
+                                    User Management
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </c:when>
 
 
-                        <%-- DELIVERY LINKS --%>
+                    <%-- DELIVERY NAVIGATION --%>
 
-                        <c:when test="${sessionScope.loggedInUser.role eq 'DELIVERY'}">
+                    <c:when test="${footerRole eq 'DELIVERY'}">
+
+                        <h3 class="store-footer-heading">
+                            Delivery Operations
+                        </h3>
+
+                        <ul class="store-footer-links">
 
                             <li>
-                                <a href="${pageContext.request.contextPath}/delivery/dashboard">
+                                <a href="${pageContext.request.contextPath}/delivery/dashboard#assigned-shipments">
                                     Assigned Deliveries
                                 </a>
                             </li>
 
-                        </c:when>
+                        </ul>
+
+                    </c:when>
 
 
-                        <%-- GUEST LINKS --%>
+                    <%-- GUEST INFORMATION --%>
 
-                        <c:when test="${empty sessionScope.loggedInUser}">
+                    <c:otherwise>
 
-                            <li>
-                                <a href="${pageContext.request.contextPath}/products">
-                                    All Products
-                                </a>
-                            </li>
+                        <h3 class="store-footer-heading">
+                            OnlineStore
+                        </h3>
 
-                        </c:when>
+                        <p class="store-footer-description">
+                            Your convenient online shopping platform.
+                        </p>
 
-                    </c:choose>
+                    </c:otherwise>
 
-                </ul>
+                </c:choose>
 
             </div>
 
@@ -395,6 +433,59 @@
 
                     <c:choose>
 
+
+                        <%-- CUSTOMER ACCOUNT --%>
+
+                        <c:when test="${footerRole eq 'CUSTOMER'}">
+
+                            <li>
+                                <a href="${pageContext.request.contextPath}/orders">
+                                    Order History
+                                </a>
+                            </li>
+
+                        </c:when>
+
+
+                        <%-- ADMIN ACCOUNT --%>
+
+                        <c:when test="${footerRole eq 'ADMIN'}">
+
+                            <li>
+                                <a href="${pageContext.request.contextPath}/admin/dashboard">
+                                    Admin Dashboard
+                                </a>
+                            </li>
+
+                        </c:when>
+
+
+                        <%-- MANAGER ACCOUNT --%>
+
+                        <c:when test="${footerRole eq 'MANAGER'}">
+
+                            <li>
+                                <a href="${pageContext.request.contextPath}/manager/dashboard">
+                                    Manager Dashboard
+                                </a>
+                            </li>
+
+                        </c:when>
+
+
+                        <%-- DELIVERY ACCOUNT --%>
+
+                        <c:when test="${footerRole eq 'DELIVERY'}">
+
+                            <li>
+                                <a href="${pageContext.request.contextPath}/delivery/dashboard">
+                                    Delivery Dashboard
+                                </a>
+                            </li>
+
+                        </c:when>
+
+
                         <%-- GUEST ACCOUNT --%>
 
                         <c:when test="${empty sessionScope.loggedInUser}">
@@ -408,58 +499,6 @@
                             <li>
                                 <a href="${pageContext.request.contextPath}/register">
                                     Create an Account
-                                </a>
-                            </li>
-
-                        </c:when>
-
-
-                        <%-- MANAGER ACCOUNT --%>
-
-                        <c:when test="${sessionScope.loggedInUser.role eq 'MANAGER'}">
-
-                            <li>
-                                <a href="${pageContext.request.contextPath}/manager/dashboard">
-                                    Manager Dashboard
-                                </a>
-                            </li>
-
-                        </c:when>
-
-
-                        <%-- ADMIN ACCOUNT --%>
-
-                        <c:when test="${sessionScope.loggedInUser.role eq 'ADMIN'}">
-
-                            <li>
-                                <a href="${pageContext.request.contextPath}/admin/dashboard">
-                                    Admin Dashboard
-                                </a>
-                            </li>
-
-                        </c:when>
-
-
-                        <%-- DELIVERY ACCOUNT --%>
-
-                        <c:when test="${sessionScope.loggedInUser.role eq 'DELIVERY'}">
-
-                            <li>
-                                <a href="${pageContext.request.contextPath}/delivery/dashboard">
-                                    Delivery Dashboard
-                                </a>
-                            </li>
-
-                        </c:when>
-
-
-                        <%-- CUSTOMER ACCOUNT --%>
-
-                        <c:when test="${sessionScope.loggedInUser.role eq 'CUSTOMER'}">
-
-                            <li>
-                                <a href="${pageContext.request.contextPath}/orders">
-                                    Order History
                                 </a>
                             </li>
 

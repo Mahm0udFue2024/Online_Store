@@ -531,7 +531,7 @@ public class UserControllerTest {
 
             verify(response).sendRedirect(
                     "/OnlineStore/admin/users"
-                    + "?message=invalidInput"
+                    + "?createError=invalidInput#createUserPanel"
             );
         }
     }
@@ -601,7 +601,7 @@ public class UserControllerTest {
 
             verify(response).sendRedirect(
                     "/OnlineStore/admin/users"
-                    + "?message=invalidEmail"
+                    + "?createError=invalidEmail#createUserPanel"
             );
         }
     }
@@ -671,7 +671,7 @@ public class UserControllerTest {
 
             verify(response).sendRedirect(
                     "/OnlineStore/admin/users"
-                    + "?message=invalidRole"
+                    + "?createError=invalidRole#createUserPanel"
             );
         }
     }
@@ -741,7 +741,7 @@ public class UserControllerTest {
 
             verify(response).sendRedirect(
                     "/OnlineStore/admin/users"
-                    + "?message=accessDenied"
+                    + "?createError=accessDenied#createUserPanel"
             );
         }
     }
@@ -814,7 +814,7 @@ public class UserControllerTest {
 
             verify(response).sendRedirect(
                     "/OnlineStore/admin/users"
-                    + "?message=usernameExists"
+                    + "?createError=usernameExists#createUserPanel"
             );
         }
     }

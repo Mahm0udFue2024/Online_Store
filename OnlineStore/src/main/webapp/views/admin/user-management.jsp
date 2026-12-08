@@ -802,6 +802,9 @@
             }
         }
 
+        .um-inline-error { color: #b42318; font-size: 13px; margin-top: 8px; }
+        #createUserForm [aria-invalid="true"] { border-color: #b42318; }
+        #createUserForm [hidden] { display: none !important; }
     </style>
 
 </head>
@@ -812,8 +815,7 @@
 
 <main class="um-page">
 
-
-    <%-- BACK TO DASHBOARD --%>
+<%-- BACK TO DASHBOARD --%>
 
     <a href="${pageContext.request.contextPath}/admin/dashboard"
        class="um-back">
@@ -822,8 +824,7 @@
 
     </a>
 
-
-    <%-- MANAGEMENT NAVIGATION --%>
+<%-- MANAGEMENT NAVIGATION --%>
 
     <nav class="um-navigation"
          aria-label="Store management">
@@ -839,6 +840,13 @@
            class="um-nav-link">
 
             Products
+
+        </a>
+
+<a href="${pageContext.request.contextPath}/admin/categories"
+           class="um-nav-link">
+
+            Categories
 
         </a>
 
@@ -866,8 +874,7 @@
 
     </nav>
 
-
-    <%-- PAGE HEADING --%>
+<%-- PAGE HEADING --%>
 
     <section class="um-heading">
 
@@ -901,36 +908,28 @@
 
     </section>
 
-
-    <%-- FEEDBACK MESSAGES --%>
-
+    <%-- Only successful actions use a green notification. --%>
     <c:if test="${not empty param.message}">
-
-        <div class="alert alert-success" role="alert">
-
-            <c:out value="${param.message}" />
-
+        <c:set var="successMessage" value="${param.message eq 'created' or param.message eq 'updated' or param.message eq 'deleted' or param.message eq 'roleUpdated'}" />
+        <div class="alert ${successMessage ? 'alert-success' : 'alert-danger'}" role="alert">
+            <c:choose>
+                <c:when test="${param.message eq 'created'}">User created successfully.</c:when>
+                <c:when test="${param.message eq 'updated'}">Account updated successfully.</c:when>
+                <c:when test="${param.message eq 'deleted'}">User deleted successfully.</c:when>
+                <c:when test="${param.message eq 'roleUpdated'}">User role updated successfully.</c:when>
+                <c:otherwise><c:out value="${param.message}" /></c:otherwise>
+            </c:choose>
         </div>
-
     </c:if>
-
     <c:if test="${not empty param.error}">
-
-        <div class="alert alert-danger" role="alert">
-
-            <c:out value="${param.error}" />
-
-        </div>
-
+        <div class="alert alert-danger" role="alert"><c:out value="${param.error}" /></div>
     </c:if>
-
 
     <%-- USER STATISTICS --%>
 
     <section class="um-stats">
 
-
-        <%-- TOTAL MANAGED USERS --%>
+<%-- TOTAL MANAGED USERS --%>
 
         <article class="um-stat-card">
 
@@ -978,8 +977,7 @@
 
         </article>
 
-
-        <%-- CUSTOMER STATISTICS --%>
+<%-- CUSTOMER STATISTICS --%>
 
         <article class="um-stat-card">
 
@@ -1024,8 +1022,7 @@
 
         </article>
 
-
-        <%-- DELIVERY STATISTICS --%>
+<%-- DELIVERY STATISTICS --%>
 
         <article class="um-stat-card">
 
@@ -1077,11 +1074,10 @@
 
     </section>
 
-
-    <%-- CREATE USER PANEL --%>
+<%-- CREATE USER PANEL --%>
 
     <details class="um-create-panel"
-             id="createUserPanel">
+             id="createUserPanel" ${not empty param.createError ? 'open' : ''}>
 
         <summary>
 
@@ -1106,16 +1102,24 @@
 
         </summary>
 
-
         <div class="um-form-content">
 
-            <form action="${pageContext.request.contextPath}/admin/users"
+            <form id="createUserForm" action="${pageContext.request.contextPath}/admin/users"
                   method="post">
 
                 <input type="hidden"
                        name="action"
                        value="create">
 
+<div id="createUserError" class="alert alert-danger" role="alert"
+                     ${empty param.createError ? 'hidden' : ''}>
+                    <c:choose>
+                        <c:when test="${param.createError eq 'emailExists'}">This email is already registered.</c:when>
+                        <c:when test="${param.createError eq 'usernameExists'}">This username is already taken.</c:when>
+                        <c:when test="${param.createError eq 'invalidEmail'}">Please enter a valid email address.</c:when>
+                        <c:otherwise>Please check your input or try again.</c:otherwise>
+                    </c:choose>
+                </div>
 
                 <%-- ACCOUNT INFORMATION --%>
 
@@ -1125,8 +1129,7 @@
 
                     <div class="um-form-grid">
 
-
-                        <%-- USERNAME --%>
+<%-- USERNAME --%>
 
                         <div class="um-field">
 
@@ -1143,11 +1146,11 @@
                                    placeholder="Enter username"
                                    autocomplete="username"
                                    required>
+                            <div id="usernameError" class="um-inline-error" role="alert" hidden></div>
 
                         </div>
 
-
-                        <%-- EMAIL --%>
+<%-- EMAIL --%>
 
                         <div class="um-field">
 
@@ -1164,11 +1167,11 @@
                                    placeholder="Enter email address"
                                    autocomplete="email"
                                    required>
+                            <div id="emailError" class="um-inline-error" role="alert" hidden></div>
 
                         </div>
 
-
-                        <%-- PASSWORD --%>
+<%-- PASSWORD --%>
 
                         <div class="um-field full-width">
 
@@ -1205,8 +1208,7 @@
 
                 </section>
 
-
-                <%-- CONTACT INFORMATION --%>
+<%-- CONTACT INFORMATION --%>
 
                 <section class="um-form-section">
 
@@ -1214,8 +1216,7 @@
 
                     <div class="um-form-grid">
 
-
-                        <%-- PHONE --%>
+<%-- PHONE --%>
 
                         <div class="um-field">
 
@@ -1234,8 +1235,7 @@
 
                         </div>
 
-
-                        <%-- ADDRESS --%>
+<%-- ADDRESS --%>
 
                         <div class="um-field">
 
@@ -1258,8 +1258,7 @@
 
                 </section>
 
-
-                <%-- ROLE SELECTION --%>
+<%-- ROLE SELECTION --%>
 
                 <section>
 
@@ -1270,13 +1269,11 @@
 
                     </h3>
 
-
                     <div class="um-role-options"
                          role="group"
                          aria-label="User role">
 
-
-                        <%-- CUSTOMER ROLE --%>
+<%-- CUSTOMER ROLE --%>
 
                         <label class="um-role-option">
 
@@ -1306,8 +1303,7 @@
 
                         </label>
 
-
-                        <%-- DELIVERY ROLE --%>
+<%-- DELIVERY ROLE --%>
 
                         <label class="um-role-option">
 
@@ -1338,8 +1334,7 @@
 
                     </div>
 
-
-                    <%-- VEHICLE INFORMATION --%>
+<%-- VEHICLE INFORMATION --%>
 
                     <div class="um-field um-vehicle-field"
                          id="vehicleField">
@@ -1366,8 +1361,7 @@
 
                 </section>
 
-
-                <%-- CREATE USER BUTTON --%>
+<%-- CREATE USER BUTTON --%>
 
                 <div class="um-form-actions">
 
@@ -1386,13 +1380,11 @@
 
     </details>
 
-
-    <%-- USERS PANEL --%>
+<%-- USERS PANEL --%>
 
     <section class="um-users-panel">
 
-
-        <%-- USERS PANEL HEADER --%>
+<%-- USERS PANEL HEADER --%>
 
         <div class="um-users-header">
 
@@ -1410,8 +1402,7 @@
 
         </div>
 
-
-        <%-- SEARCH AND FILTERS --%>
+<%-- SEARCH AND FILTERS --%>
 
         <div class="um-filters">
 
@@ -1438,8 +1429,7 @@
 
             </div>
 
-
-            <%-- ROLE FILTER --%>
+<%-- ROLE FILTER --%>
 
             <select class="um-filter"
                     id="userRoleFilter"
@@ -1465,8 +1455,7 @@
 
             </select>
 
-
-            <%-- ACCOUNT STATUS FILTER --%>
+<%-- ACCOUNT STATUS FILTER --%>
 
             <select class="um-filter"
                     id="userStatusFilter"
@@ -1494,8 +1483,7 @@
 
         </div>
 
-
-        <%-- USERS TABLE --%>
+<%-- USERS TABLE --%>
 
         <div class="um-table-wrapper">
 
@@ -1519,19 +1507,16 @@
 
                 </thead>
 
-
                 <tbody>
 
                     <c:set var="managedUserCount" value="${0}" />
 
-
-                    <%-- REGISTERED USERS --%>
+<%-- REGISTERED USERS --%>
 
                     <c:forEach var="user"
                                items="${users}">
 
-
-                        <%-- ORIGINAL ROLE RESTRICTION --%>
+<%-- ORIGINAL ROLE RESTRICTION --%>
 
                         <c:if test="${user.role eq 'CUSTOMER'
                             or user.role eq 'DELIVERY'}">
@@ -1539,13 +1524,11 @@
                             <c:set var="managedUserCount"
                                    value="${managedUserCount + 1}" />
 
-
                             <tr class="um-user-row"
                                 data-role="${user.role}"
                                 data-status="${user.active ? 'active' : 'inactive'}">
 
-
-                                <%-- USER IDENTITY --%>
+<%-- USER IDENTITY --%>
 
                                 <td>
 
@@ -1561,7 +1544,6 @@
                                             </span>
 
                                         </div>
-
 
                                         <div>
 
@@ -1585,8 +1567,7 @@
 
                                 </td>
 
-
-                                <%-- EMAIL --%>
+<%-- EMAIL --%>
 
                                 <td>
 
@@ -1598,8 +1579,7 @@
 
                                 </td>
 
-
-                                <%-- USER ROLE --%>
+<%-- USER ROLE --%>
 
                                 <td>
 
@@ -1611,8 +1591,7 @@
 
                                 </td>
 
-
-                                <%-- ACCOUNT STATUS --%>
+<%-- ACCOUNT STATUS --%>
 
                                 <td>
 
@@ -1646,15 +1625,13 @@
 
                                 </td>
 
-
-                                <%-- USER ACTIONS --%>
+<%-- USER ACTIONS --%>
 
                                 <td>
 
                                     <div class="um-actions">
 
-
-                                        <%-- TOGGLE ACCOUNT STATUS --%>
+<%-- TOGGLE ACCOUNT STATUS --%>
 
                                         <form action="${pageContext.request.contextPath}/admin/users"
                                               method="post"
@@ -1691,8 +1668,7 @@
 
                                         </form>
 
-
-                                        <%-- CHANGE USER ROLE --%>
+<%-- CHANGE USER ROLE --%>
 
                                         <form action="${pageContext.request.contextPath}/admin/users"
                                               method="post"
@@ -1706,7 +1682,6 @@
                                             <input type="hidden"
                                                    name="userId"
                                                    value="${user.id}">
-
 
                                             <select name="role"
                                                     class="um-role-select"
@@ -1728,7 +1703,6 @@
 
                                             </select>
 
-
                                             <button type="submit"
                                                     class="um-action-button">
 
@@ -1738,8 +1712,7 @@
 
                                         </form>
 
-
-                                        <%-- DELETE USER --%>
+<%-- DELETE USER --%>
 
                                         <form action="${pageContext.request.contextPath}/admin/users"
                                               method="post"
@@ -1752,7 +1725,6 @@
                                             <input type="hidden"
                                                    name="userId"
                                                    value="${user.id}">
-
 
                                             <button type="submit"
                                                     class="um-action-button delete">
@@ -1773,8 +1745,7 @@
 
                     </c:forEach>
 
-
-                    <%-- EMPTY STATE --%>
+<%-- EMPTY STATE --%>
 
                     <c:if test="${managedUserCount eq 0}">
 
@@ -1797,8 +1768,7 @@
 
                     </c:if>
 
-
-                    <%-- NO FILTER RESULTS --%>
+<%-- NO FILTER RESULTS --%>
 
                     <tr id="noUserResults"
                         hidden>
@@ -1824,8 +1794,7 @@
 
         </div>
 
-
-        <%-- TABLE FOOTER --%>
+<%-- TABLE FOOTER --%>
 
         <div class="um-table-footer">
 
@@ -1846,9 +1815,7 @@
 
 </main>
 
-
 <jsp:include page="/views/common/footer.jsp" />
-
 
 <script>
 
@@ -1889,7 +1856,6 @@
         }
     }
 
-
     // PASSWORD VISIBILITY
 
     function toggleUserPassword(button) {
@@ -1916,7 +1882,6 @@
             String(isHidden)
         );
     }
-
 
     // DISPLAY VEHICLE FIELD FOR DELIVERY USERS
 
@@ -1952,7 +1917,6 @@
         }
     }
 
-
     // USER SEARCH AND FILTERS
 
     (function () {
@@ -1983,7 +1947,6 @@
             "userRecordCount"
         );
 
-
         // GENERATE USER AVATARS
 
         rows.forEach(function (row) {
@@ -2001,7 +1964,6 @@
 
         });
 
-
         // FILTER USERS
 
         function filterUsers() {
@@ -2018,7 +1980,6 @@
 
             let visibleCount = 0;
 
-
             rows.forEach(function (row) {
 
                 const username = row.querySelector(
@@ -2033,28 +1994,23 @@
                     ".um-user-id"
                 ).textContent.toLowerCase();
 
-
                 const matchesSearch =
                     username.includes(searchValue) ||
                     email.includes(searchValue) ||
                     userId.includes(searchValue);
 
-
                 const matchesRole =
                     selectedRole === "all" ||
                     row.dataset.role === selectedRole;
-
 
                 const matchesStatus =
                     selectedStatus === "all" ||
                     row.dataset.status === selectedStatus;
 
-
                 const visible =
                     matchesSearch &&
                     matchesRole &&
                     matchesStatus;
-
 
                 row.hidden = !visible;
 
@@ -2066,17 +2022,14 @@
 
             });
 
-
             noResults.hidden =
                 visibleCount !== 0 ||
                 rows.length === 0;
-
 
             recordCount.textContent =
                 "Showing " + visibleCount +
                 " of " + rows.length + " users";
         }
-
 
         search.addEventListener(
             "input",
@@ -2093,9 +2046,87 @@
             filterUsers
         );
 
-
         updateVehicleField();
 
+    })();
+
+
+    // Submit only the create-account form without leaving the page.
+    (function () {
+        const form = document.getElementById("createUserForm");
+        const panel = document.getElementById("createUserPanel");
+        const banner = document.getElementById("createUserError");
+        const submit = form.querySelector('button[type="submit"]');
+        const messages = {
+            emailExists: "This email is already registered.",
+            usernameExists: "This username is already taken.",
+            invalidEmail: "Please enter a valid email address.",
+            invalidUsername: "Please enter a valid username.",
+            invalidInput: "Please check the account details and password (at least 8 characters).",
+            invalidRole: "Please select a valid account role.",
+            accessDenied: "You do not have permission to create this account.",
+            createFailed: "Unable to create the account. Please try again.",
+            databaseError: "A database error occurred. Please try again."
+        };
+
+        function clearErrors() {
+            banner.hidden = true;
+            ["username", "email"].forEach(function (name) {
+                const input = form.elements.namedItem(name);
+                input.removeAttribute("aria-invalid");
+                input.removeAttribute("aria-describedby");
+                document.getElementById(name + "Error").hidden = true;
+            });
+        }
+
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            if (submit.disabled) return;
+            clearErrors();
+            submit.disabled = true;
+            try {
+                const response = await fetch(form.getAttribute("action"), {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "X-Requested-With": "XMLHttpRequest" },
+                    body: new URLSearchParams(new FormData(form))
+                });
+
+                if (response.redirected || response.headers.get("X-Create-Result") !== "1") {
+                    throw new Error("Unexpected response");
+                }
+                const code = (await response.text()).trim();
+                if (response.ok && code === "created") {
+                    window.location.assign(form.getAttribute("action") + "?message=created");
+                    return;
+                }
+
+                panel.open = true;
+                form.elements.namedItem("password").value = "";
+                const field = (code === "emailExists" || code === "invalidEmail") ? "email" :
+                    (code === "usernameExists" || code === "invalidUsername") ? "username" : null;
+                const text = Object.prototype.hasOwnProperty.call(messages, code) ? messages[code] : "Unable to create the account. Please try again.";
+                if (field) {
+                    const input = form.elements.namedItem(field);
+                    const error = document.getElementById(field + "Error");
+                    error.textContent = text;
+                    error.hidden = false;
+                    input.setAttribute("aria-invalid", "true");
+                    input.setAttribute("aria-describedby", error.id);
+                    input.focus();
+                } else {
+                    banner.textContent = text;
+                    banner.hidden = false;
+                }
+            } catch (error) {
+                panel.open = true;
+                form.elements.namedItem("password").value = "";
+                banner.textContent = "Could not confirm the result. Check your session and connection before retrying.";
+                banner.hidden = false;
+            } finally {
+                submit.disabled = false;
+            }
+        });
     })();
 
 </script>

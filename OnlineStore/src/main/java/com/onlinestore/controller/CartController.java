@@ -230,7 +230,19 @@ public class CartController extends HttpServlet {
         Map<Integer, java.math.BigDecimal> productPrices =
                 new HashMap<>();
 
+        Map<Integer, Integer> productStocks = new HashMap<>();
+
         for (CartItem item : cartItems) {
+
+            Inventory inventory =
+                    inventoryDAO.findByProductId(item.getProductId());
+
+            int availableStock = inventory == null
+                    ? 0
+                    : Math.max(0, inventory.getQuantity());
+
+            productStocks.put(item.getProductId(), availableStock);
+
 
             productNames.put(
                     item.getProductId(),
@@ -270,6 +282,8 @@ public class CartController extends HttpServlet {
                 "cartTotal",
                 cartTotal
         );
+
+        request.setAttribute("productStocks", productStocks);
 
         // Forward to the existing shopping cart page.
         request.getRequestDispatcher(
@@ -733,6 +747,27 @@ public class CartController extends HttpServlet {
             String parameter,
             String message
     ) throws IOException {
+
+        // Return an AJAX response without redirecting the browser.
+        if ("XMLHttpRequest".equals(
+                request.getHeader("X-Requested-With"))
+                && "update".equals(request.getParameter("action"))) {
+
+            response.setCharacterEncoding("UTF-8");
+            response.setContentType("text/plain");
+            response.setHeader("Cache-Control", "no-store");
+            response.setHeader("X-Cart-Result", "1");
+
+            if ("error".equals(parameter)) {
+                response.setStatus(400);
+            } else {
+                response.setStatus(200);
+            }
+
+            response.getWriter().write(message);
+
+            return;
+        }
 
         String encodedMessage =
                 URLEncoder.encode(

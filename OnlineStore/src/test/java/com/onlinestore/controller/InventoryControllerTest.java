@@ -36,18 +36,22 @@ public class InventoryControllerTest {
     // ==========================================
     // SETUP
     // ==========================================
+// Run this method before each test.
+@BeforeEach
+void setUp() {
 
-    @BeforeEach
-    void setUp() {
+    // Create a mock HTTP request to simulate client requests.
+    request = mock(HttpServletRequest.class);
 
-        request = mock(HttpServletRequest.class);
+    // Create a mock HTTP response to verify server responses.
+    response = mock(HttpServletResponse.class);
 
-        response = mock(HttpServletResponse.class);
+    // Create a mock session to simulate logged-in users.
+    session = mock(HttpSession.class);
 
-        session = mock(HttpSession.class);
-
-        dispatcher = mock(RequestDispatcher.class);
-    }
+    // Create a mock dispatcher to verify forwarding to JSP pages.
+    dispatcher = mock(RequestDispatcher.class);
+}
 
 
     // ==========================================
@@ -79,10 +83,8 @@ public class InventoryControllerTest {
 
         // Assert
 
-        verify(response).sendError(
-                HttpServletResponse.SC_FORBIDDEN,
-                "Access denied."
-        );
+        verify(response).sendError(403, "Access denied.");
+        
     }
 
 
@@ -106,11 +108,8 @@ public class InventoryControllerTest {
         controller.doGet(request, response);
 
         // Assert
-
-        verify(response).sendError(
-                HttpServletResponse.SC_FORBIDDEN,
-                "Access denied."
-        );
+verify(response).sendError(403, "Access denied.");
+        
     }
 
 
@@ -143,10 +142,7 @@ public class InventoryControllerTest {
 
         // Assert
 
-        verify(response).sendError(
-                HttpServletResponse.SC_FORBIDDEN,
-                "Access denied."
-        );
+        verify(response).sendError(403, "Access denied.");
     }
 
 

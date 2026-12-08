@@ -13,3 +13,16 @@ sudo service tomcat10 restart
 
 
 <--sudo service mysql start && sudo runuser -u tomcat -- env CATALINA_HOME=/usr/share/tomcat10 CATALINA_BASE=/var/lib/tomcat10 JAVA_HOME=/usr/local/sdkman/candidates/java/current /usr/share/tomcat10/bin/catalina.sh start-->
+
+
+
+updata == /workspaces/codespaces-blank/deploy.sh
+
+
+
+
+
+
+
+
+sudo runuser -u tomcat -- env CATALINA_HOME=/usr/share/tomcat10 CATALINA_BASE=/var/lib/tomcat10 JAVA_HOME=/usr/local/sdkman/candidates/java/current /usr/share/tomcat10/bin/catalina.sh start

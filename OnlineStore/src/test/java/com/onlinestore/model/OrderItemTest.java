@@ -20,7 +20,7 @@ public class OrderItemTest {
         BigDecimal actual = item.calculateSubtotal();
 
         assertEquals(expected, actual);
-        System.out.println("PASSED: normal price and quantity");
+        
     }
 
     // Test 2: Calculate subtotal with a decimal price
@@ -36,7 +36,7 @@ public class OrderItemTest {
         BigDecimal actual = item.calculateSubtotal();
 
         assertEquals(expected, actual);
-        System.out.println("PASSED: decimal price");
+        
     }
     }
 

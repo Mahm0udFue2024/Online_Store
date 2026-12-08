@@ -110,8 +110,18 @@ public class UserController extends HttpServlet {
                 removePasswords(customers);
                 removePasswords(deliveryUsers);
 
+                // Combine customers and delivery personnel for the JSP table.
+                List<User> users = new java.util.ArrayList<>();
+                users.addAll(customers);
+                users.addAll(deliveryUsers);
+
+                // Send the combined list expected by user-management.jsp.
+                request.setAttribute("users", users);
+
                 request.setAttribute("customers", customers);
                 request.setAttribute("deliveryUsers", deliveryUsers);
+                request.setAttribute("totalCustomers", customers.size());
+                request.setAttribute("totalDelivery", deliveryUsers.size());
                 request.setAttribute("currentUser", currentUser);
 
                 request.getRequestDispatcher(
@@ -847,6 +857,43 @@ public class UserController extends HttpServlet {
 
         String destination =
                 request.getServletPath();
+
+        // Create-account requests from the admin form use an inline response.
+        // Other actions and the manager page retain their existing redirects.
+        if ("/admin/users".equals(destination)
+                && "create".equals(request.getParameter("action"))) {
+
+            boolean created = "created".equals(message);
+
+            if ("XMLHttpRequest".equals(request.getHeader("X-Requested-With"))) {
+                response.setCharacterEncoding("UTF-8");
+                response.setContentType("text/plain");
+                response.setHeader("Cache-Control", "no-store");
+                response.setHeader("X-Create-Result", "1");
+
+                if (created) {
+                    response.setStatus(HttpServletResponse.SC_OK);
+                } else if ("emailExists".equals(message)
+                        || "usernameExists".equals(message)) {
+                    response.setStatus(HttpServletResponse.SC_CONFLICT);
+                } else if ("databaseError".equals(message)
+                        || "createFailed".equals(message)) {
+                    response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                } else {
+                    response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                }
+
+                response.getWriter().write(message);
+                return;
+            }
+
+            // Fallback for browsers without JavaScript: reopen the form on error.
+            if (!created) {
+                response.sendRedirect(request.getContextPath() + destination
+                        + "?createError=" + message + "#createUserPanel");
+                return;
+            }
+        }
 
         response.sendRedirect(
                 request.getContextPath()

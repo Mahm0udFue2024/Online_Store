@@ -455,6 +455,11 @@
                                        href="${pageContext.request.contextPath}/admin/products">
                                         Products
                                     </a>
+
+<a class="dropdown-item"
+                                       href="${pageContext.request.contextPath}/admin/categories">
+                                        Categories
+                                    </a>
                                 </li>
 
                                 <li>
@@ -518,6 +523,11 @@
                                     <a class="dropdown-item"
                                        href="${pageContext.request.contextPath}/admin/products">
                                         Products
+                                    </a>
+
+<a class="dropdown-item"
+                                       href="${pageContext.request.contextPath}/admin/categories">
+                                        Categories
                                     </a>
                                 </li>
 

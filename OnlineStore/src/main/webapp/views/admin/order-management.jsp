@@ -920,6 +920,13 @@
 
         </a>
 
+<a href="${pageContext.request.contextPath}/admin/categories"
+           class="om-nav-link">
+
+            Categories
+
+        </a>
+
         <a href="${pageContext.request.contextPath}/admin/inventory"
            class="om-nav-link">
 

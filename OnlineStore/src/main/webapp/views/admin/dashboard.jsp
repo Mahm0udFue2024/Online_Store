@@ -639,6 +639,25 @@
 
             </a>
 
+<a href="${pageContext.request.contextPath}/admin/categories"
+               class="admin-sidebar-link">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="M4 7h16l1 14H3L4 7Z"/>
+                    <path d="M8 9V6a4 4 0 0 1 8 0v3"/>
+
+                </svg>
+
+                Categories
+
+            </a>
+
 
             <a href="${pageContext.request.contextPath}/admin/inventory"
                class="admin-sidebar-link">

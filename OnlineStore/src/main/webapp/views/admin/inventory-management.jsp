@@ -801,6 +801,13 @@
 
         </a>
 
+<a href="${pageContext.request.contextPath}/admin/categories"
+           class="inv-nav-link">
+
+            Categories
+
+        </a>
+
         <a href="${pageContext.request.contextPath}/admin/inventory"
            class="inv-nav-link active"
            aria-current="page">

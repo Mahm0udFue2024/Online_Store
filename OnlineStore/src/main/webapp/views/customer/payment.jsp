@@ -858,7 +858,7 @@
 
                                 <p>
                                     No real money will be charged.
-                                    Use only the supported test cards.
+                                    Use any fictional 16-digit card number.
                                     Never enter real payment card details.
                                 </p>
 
@@ -942,7 +942,7 @@
 
                                     <div class="payment-field-hint">
 
-                                        Use one of the supported demo cards above.
+                                        Enter any 16-digit demo card number.
 
                                     </div>
 
@@ -1399,12 +1399,12 @@
 
             const number = cardNumber.value.replace(/\s/g, "");
 
-            if (!/^\d{16}$/.test(number)) {
+            if (!/^[0-9]{16}$/.test(number)) {
 
                 event.preventDefault();
 
                 cardNumber.setCustomValidity(
-                    "Please enter a valid 16-digit demo card number."
+                    "Please enter exactly 16 digits."
                 );
 
                 cardNumber.reportValidity();
@@ -1428,7 +1428,6 @@
             payButton.textContent =
                 "Processing Demo Payment...";
         });
-
 
         window.addEventListener("pageshow", function () {
 

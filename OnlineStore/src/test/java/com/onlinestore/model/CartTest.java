@@ -19,7 +19,7 @@ public class CartTest {
 
         assertEquals(expected, actual);
 
-        System.out.println("PASSED: Empty Cart Test");
+        
     }
 
     // Test 2: Single Item
@@ -39,7 +39,7 @@ public class CartTest {
 
         assertEquals(expected, actual);
 
-        System.out.println("PASSED: Single Item Test");
+      
     }
 
     // Test 3: Multiple Items
@@ -63,6 +63,6 @@ public class CartTest {
 
         assertEquals(expected, actual);
 
-        System.out.println("PASSED: Multiple Items Test");
+        
     }
 }

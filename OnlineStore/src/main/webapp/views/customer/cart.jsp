@@ -473,6 +473,12 @@
             }
         }
 
+    
+        .cart-quantity-button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
     </style>
 
 </head>
@@ -723,6 +729,7 @@
                                             <button type="button"
                                                     class="cart-quantity-button"
                                                     onclick="adjustCartQuantity(this, -1)"
+                                                    ${item.quantity le 1 ? 'disabled' : ''}
                                                     aria-label="Decrease quantity">
 
                                                 &minus;
@@ -735,12 +742,16 @@
                                                    min="1"
                                                    step="1"
                                                    value="${item.quantity}"
+                                                   max="${productStocks[item.productId]}"
+                                                   data-stock="${productStocks[item.productId]}"
+                                                   
                                                    aria-label="Product quantity"
                                                    required>
 
                                             <button type="button"
                                                     class="cart-quantity-button"
                                                     onclick="adjustCartQuantity(this, 1)"
+                                                    ${item.quantity ge productStocks[item.productId] ? 'disabled' : ''}
                                                     aria-label="Increase quantity">
 
                                                 +
@@ -749,6 +760,17 @@
 
                                         </div>
 
+
+                                        <small style="color: #6a6a6a; font-size: 12px;">
+                                            <c:choose>
+                                                <c:when test="${productStocks[item.productId] eq 0}">
+                                                    Out of stock
+                                                </c:when>
+                                                <c:otherwise>
+                                                    ${productStocks[item.productId]} items available
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </small>
 
                                         <button type="submit"
                                                 class="cart-update-button">
@@ -924,30 +946,203 @@
 <jsp:include page="/views/common/footer.jsp" />
 
 
+
 <script>
+
+    let cartUpdating = false;
 
     function adjustCartQuantity(button, amount) {
 
-        const control = button.closest(".cart-quantity-control");
-
-        if (!control) {
+        if (cartUpdating) {
             return;
         }
 
-        const input = control.querySelector(
-            ".cart-quantity-input"
-        );
+        const form = button.closest(".cart-quantity-form");
+        const input = form.querySelector(".cart-quantity-input");
 
-        if (!input) {
+        const current = Number(input.value);
+        const stock = Number(input.dataset.stock);
+        const quantity = current + amount;
+
+        if (quantity < 1 || quantity > stock) {
             return;
         }
 
-        const current = Math.trunc(Number(input.value)) || 1;
+        input.value = quantity;
 
-        input.value = Math.max(1, current + amount);
+        updateCartQuantity(form);
     }
 
+    async function updateCartQuantity(form) {
+
+        if (cartUpdating) {
+            return;
+        }
+
+        const input = form.querySelector(".cart-quantity-input");
+
+        const previousQuantity = input.defaultValue;
+        const quantity = Number(input.value);
+        const stock = Number(input.dataset.stock);
+
+        if (!Number.isInteger(quantity)
+                || quantity < 1
+                || quantity > stock) {
+
+            input.value = previousQuantity;
+
+            showCartMessage(
+                "Requested quantity exceeds available stock.",
+                false
+            );
+
+            return;
+        }
+
+        cartUpdating = true;
+
+        const controls = document.querySelectorAll(
+            ".cart-quantity-form button, .cart-quantity-input"
+        );
+
+        const previousStates = Array.from(controls).map(
+            control => control.disabled
+        );
+
+        const data = new URLSearchParams(new FormData(form));
+
+        controls.forEach(control => {
+            control.disabled = true;
+        });
+
+        let saved = false;
+
+        try {
+
+            const url = form.getAttribute("action");
+
+            const response = await fetch(url, {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                body: data
+            });
+
+            if (response.redirected
+                    || response.headers.get("X-Cart-Result") !== "1") {
+
+                throw new Error(
+                    "Unable to confirm cart update. Check your session."
+                );
+            }
+
+            const message = await response.text();
+
+            if (!response.ok) {
+                throw new Error(message);
+            }
+
+            saved = true;
+
+            const updatedResponse = await fetch(url, {
+                credentials: "same-origin",
+                cache: "no-store"
+            });
+
+            if (!updatedResponse.ok || updatedResponse.redirected) {
+                throw new Error("Unable to retrieve updated cart.");
+            }
+
+            const html = await updatedResponse.text();
+
+            const parser = new DOMParser();
+
+            const updatedDocument = parser.parseFromString(
+                html,
+                "text/html"
+            );
+
+            const newCart = updatedDocument.querySelector("main");
+            const currentCart = document.querySelector("main");
+
+            if (!newCart || !currentCart
+                    || !newCart.querySelector(".cart-quantity-form")) {
+                throw new Error("Unable to retrieve updated cart.");
+            }
+
+            currentCart.replaceWith(newCart);
+
+        } catch (error) {
+
+            if (!saved) {
+                input.value = previousQuantity;
+            }
+
+            showCartMessage(
+                saved
+                    ? "Quantity saved, but totals could not be refreshed. Reopen your cart."
+                    : error.message,
+                false
+            );
+
+        } finally {
+
+            controls.forEach((control, index) => {
+                control.disabled = previousStates[index];
+            });
+
+            if (saved && form.isConnected) {
+                form.querySelectorAll("button, input").forEach(
+                    control => control.disabled = true
+                );
+            }
+
+            cartUpdating = false;
+        }
+    }
+
+    function showCartMessage(message, success) {
+
+        let alert = document.getElementById("cartAjaxMessage");
+
+        if (!alert) {
+
+            alert = document.createElement("div");
+            alert.id = "cartAjaxMessage";
+            alert.setAttribute("role", "alert");
+
+            document.querySelector("main").prepend(alert);
+        }
+
+        alert.className = success
+            ? "alert alert-success"
+            : "alert alert-danger";
+
+        alert.textContent = message;
+    }
+
+    document.addEventListener("submit", function (event) {
+
+        if (event.target.matches(".cart-quantity-form")) {
+
+            event.preventDefault();
+
+            updateCartQuantity(event.target);
+        }
+    });
+
+    document.addEventListener("change", function (event) {
+
+        if (event.target.matches(".cart-quantity-input")) {
+
+            updateCartQuantity(event.target.form);
+        }
+    });
+
 </script>
+
 
 </body>
 </html>

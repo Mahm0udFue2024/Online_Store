@@ -19,7 +19,7 @@ public class OrderTest {
 
         assertEquals(expected, actual);
 
-        System.out.println("PASSED: Empty Order Test");
+        
     }
 
     // Test 2: Single Item
@@ -39,7 +39,7 @@ public class OrderTest {
 
         assertEquals(expected, actual);
 
-        System.out.println("PASSED: Single Item Test");
+        
     }
 
     // Test 3: Multiple Items
@@ -67,6 +67,6 @@ public class OrderTest {
 
         assertEquals(expected, actual);
 
-        System.out.println("PASSED: Multiple Items Test");
+       
     }
 }

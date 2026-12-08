@@ -35,10 +35,6 @@ public class AdminControllerTest {
     private RequestDispatcher dispatcher;
 
 
-    // ==========================================
-    // SETUP
-    // ==========================================
-
     @BeforeEach
     void setUp() {
 
@@ -51,15 +47,10 @@ public class AdminControllerTest {
         dispatcher = mock(RequestDispatcher.class);
     }
 
-
-    // ==========================================
     // TEST 1: DASHBOARD WITHOUT LOGIN
-    // ==========================================
 
     @Test
     void testDashboardWithoutLogin() throws Exception {
-
-        // Arrange
 
         AdminController controller =
                 new AdminController();
@@ -70,27 +61,16 @@ public class AdminControllerTest {
         when(request.getContextPath())
                 .thenReturn("/OnlineStore");
 
-        // Act
-
         controller.doGet(request, response);
 
-        // Assert
-
-        verify(response).sendRedirect(
-                "/OnlineStore/login"
-        );
+        verify(response).sendRedirect("/OnlineStore/login");
     }
 
-
-    // ==========================================
     // TEST 2: CUSTOMER CANNOT ACCESS ADMIN DASHBOARD
-    // ==========================================
 
     @Test
     void testCustomerCannotAccessAdminDashboard()
             throws Exception {
-
-        // Arrange
 
         User customer = new User();
 
@@ -120,28 +100,17 @@ public class AdminControllerTest {
             AdminController controller =
                     new AdminController();
 
-            // Act
-
             controller.doGet(request, response);
 
-            // Assert
-
-            verify(response).sendError(
-                    HttpServletResponse.SC_FORBIDDEN
-            );
+            verify(response).sendError(403);
         }
     }
 
-
-    // ==========================================
     // TEST 3: DELIVERY CANNOT ACCESS ADMIN DASHBOARD
-    // ==========================================
 
     @Test
     void testDeliveryCannotAccessAdminDashboard()
             throws Exception {
-
-        // Arrange
 
         User delivery = new User();
 
@@ -171,28 +140,17 @@ public class AdminControllerTest {
             AdminController controller =
                     new AdminController();
 
-            // Act
-
             controller.doGet(request, response);
 
-            // Assert
-
-            verify(response).sendError(
-                    HttpServletResponse.SC_FORBIDDEN
-            );
+            verify(response).sendError(403);
         }
     }
 
-
-    // ==========================================
     // TEST 4: ADMIN CANNOT ACCESS MANAGER DASHBOARD
-    // ==========================================
 
     @Test
     void testAdminCannotAccessManagerDashboard()
             throws Exception {
-
-        // Arrange
 
         User admin = new User();
 
@@ -222,28 +180,17 @@ public class AdminControllerTest {
             AdminController controller =
                     new AdminController();
 
-            // Act
-
             controller.doGet(request, response);
 
-            // Assert
-
-            verify(response).sendError(
-                    HttpServletResponse.SC_FORBIDDEN
-            );
+            verify(response).sendError(403);
         }
     }
 
-
-    // ==========================================
     // TEST 5: INACTIVE ADMIN CANNOT ACCESS DASHBOARD
-    // ==========================================
 
     @Test
     void testInactiveAdminCannotAccessDashboard()
             throws Exception {
-
-        // Arrange
 
         User admin = new User();
 
@@ -276,30 +223,19 @@ public class AdminControllerTest {
             AdminController controller =
                     new AdminController();
 
-            // Act
-
             controller.doGet(request, response);
-
-            // Assert
 
             verify(session).invalidate();
 
-            verify(response).sendRedirect(
-                    "/OnlineStore/login"
-            );
+            verify(response).sendRedirect("/OnlineStore/login");
         }
     }
 
-
-    // ==========================================
     // TEST 6: DELETED ADMIN CANNOT ACCESS DASHBOARD
-    // ==========================================
 
     @Test
     void testDeletedAdminCannotAccessDashboard()
             throws Exception {
-
-        // Arrange
 
         User admin = new User();
 
@@ -332,29 +268,18 @@ public class AdminControllerTest {
             AdminController controller =
                     new AdminController();
 
-            // Act
-
             controller.doGet(request, response);
-
-            // Assert
 
             verify(session).invalidate();
 
-            verify(response).sendRedirect(
-                    "/OnlineStore/login"
-            );
+            verify(response).sendRedirect("/OnlineStore/login");
         }
     }
 
-
-    // ==========================================
     // TEST 7: INVALID DASHBOARD PATH
-    // ==========================================
 
     @Test
     void testInvalidDashboardPath() throws Exception {
-
-        // Arrange
 
         User admin = new User();
 
@@ -384,28 +309,17 @@ public class AdminControllerTest {
             AdminController controller =
                     new AdminController();
 
-            // Act
-
             controller.doGet(request, response);
 
-            // Assert
-
-            verify(response).sendError(
-                    HttpServletResponse.SC_NOT_FOUND
-            );
+            verify(response).sendError(404);
         }
     }
 
-
-    // ==========================================
     // TEST 8: ADMIN CAN VIEW EMPTY DASHBOARD
-    // ==========================================
 
     @Test
     void testAdminCanViewEmptyDashboard()
             throws Exception {
-
-        // Arrange
 
         User admin = new User();
 
@@ -473,49 +387,25 @@ public class AdminControllerTest {
             AdminController controller =
                     new AdminController();
 
-            // Act
-
             controller.doGet(request, response);
 
-            // Assert
+            verify(request).setAttribute("totalUsers", 0);
 
-            verify(request).setAttribute(
-                    "totalUsers",
-                    0
-            );
+            verify(request).setAttribute("totalProducts", 0);
 
-            verify(request).setAttribute(
-                    "totalProducts",
-                    0
-            );
+            verify(request).setAttribute("totalOrders", 0);
 
-            verify(request).setAttribute(
-                    "totalOrders",
-                    0
-            );
+            verify(request).setAttribute("totalSales", BigDecimal.ZERO);
 
-            verify(request).setAttribute(
-                    "totalSales",
-                    BigDecimal.ZERO
-            );
-
-            verify(dispatcher).forward(
-                    request,
-                    response
-            );
+            verify(dispatcher).forward(request, response);
         }
     }
 
-
-    // ==========================================
     // TEST 9: MANAGER CAN VIEW MANAGER DASHBOARD
-    // ==========================================
 
     @Test
     void testManagerCanViewManagerDashboard()
             throws Exception {
-
-        // Arrange
 
         User manager = new User();
 
@@ -583,39 +473,21 @@ public class AdminControllerTest {
             AdminController controller =
                     new AdminController();
 
-            // Act
-
             controller.doGet(request, response);
 
-            // Assert
+            verify(request).setAttribute("currentUser", manager);
 
-            verify(request).setAttribute(
-                    "currentUser",
-                    manager
-            );
+            verify(request).setAttribute("totalUsers", 1);
 
-            verify(request).setAttribute(
-                    "totalUsers",
-                    1
-            );
-
-            verify(dispatcher).forward(
-                    request,
-                    response
-            );
+            verify(dispatcher).forward(request, response);
         }
     }
 
-
-    // ==========================================
     // TEST 10: DASHBOARD DISPLAYS CORRECT STATISTICS
-    // ==========================================
 
     @Test
     void testDashboardDisplaysCorrectStatistics()
             throws Exception {
-
-        // Arrange
 
         User admin = new User();
 
@@ -756,79 +628,37 @@ public class AdminControllerTest {
             AdminController controller =
                     new AdminController();
 
-            // Act
-
             controller.doGet(request, response);
 
-            // Assert
+            verify(request).setAttribute("totalUsers", 4);
 
-            verify(request).setAttribute(
-                    "totalUsers",
-                    4
-            );
+            verify(request).setAttribute("totalCustomers", 2);
 
-            verify(request).setAttribute(
-                    "totalCustomers",
-                    2
-            );
+            verify(request).setAttribute("totalAdmins", 1);
 
-            verify(request).setAttribute(
-                    "totalAdmins",
-                    1
-            );
+            verify(request).setAttribute("totalDelivery", 1);
 
-            verify(request).setAttribute(
-                    "totalDelivery",
-                    1
-            );
+            verify(request).setAttribute("totalProducts", 2);
 
-            verify(request).setAttribute(
-                    "totalProducts",
-                    2
-            );
+            verify(request).setAttribute("activeProducts", 1);
 
-            verify(request).setAttribute(
-                    "activeProducts",
-                    1
-            );
+            verify(request).setAttribute("totalOrders", 2);
 
-            verify(request).setAttribute(
-                    "totalOrders",
-                    2
-            );
+            verify(request).setAttribute("pendingOrders", 1);
 
-            verify(request).setAttribute(
-                    "pendingOrders",
-                    1
-            );
+            verify(request).setAttribute("paidOrders", 1);
 
-            verify(request).setAttribute(
-                    "paidOrders",
-                    1
-            );
+            verify(request).setAttribute("totalSales", new BigDecimal("1500.00"));
 
-            verify(request).setAttribute(
-                    "totalSales",
-                    new BigDecimal("1500.00")
-            );
-
-            verify(dispatcher).forward(
-                    request,
-                    response
-            );
+            verify(dispatcher).forward(request, response);
         }
     }
 
-
-    // ==========================================
     // TEST 11: PASSWORD REMOVED BEFORE DASHBOARD
-    // ==========================================
 
     @Test
     void testPasswordRemovedBeforeDashboard()
             throws Exception {
-
-        // Arrange
 
         User admin = new User();
 
@@ -898,30 +728,17 @@ public class AdminControllerTest {
             AdminController controller =
                     new AdminController();
 
-            // Act
-
             controller.doGet(request, response);
-
-            // Assert
 
             org.junit.jupiter.api.Assertions.assertNull(
                     admin.getPassword()
             );
 
-            verify(session).setAttribute(
-                    "loggedInUser",
-                    admin
-            );
+            verify(session).setAttribute("loggedInUser", admin);
 
-            verify(request).setAttribute(
-                    "currentUser",
-                    admin
-            );
+            verify(request).setAttribute("currentUser", admin);
 
-            verify(dispatcher).forward(
-                    request,
-                    response
-            );
+            verify(dispatcher).forward(request, response);
         }
     }
 

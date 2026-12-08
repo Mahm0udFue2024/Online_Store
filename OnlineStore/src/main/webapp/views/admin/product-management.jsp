@@ -791,6 +791,13 @@
 
         </a>
 
+<a href="${pageContext.request.contextPath}/admin/categories"
+           class="pm-nav-link">
+
+            Categories
+
+        </a>
+
         <a href="${pageContext.request.contextPath}/admin/inventory"
            class="pm-nav-link">
 
